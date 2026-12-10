@@ -29,6 +29,7 @@
 #include "sys_info.h"
 #include "fw_ver.h"
 #include "game_mole.h"
+#include "env_history.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "debug.h"
@@ -43,7 +44,7 @@
 extern const lv_font_t ui_font_menu;
 extern const lv_font_t cn_font_16;
 
-#define MENU_ITEMS 8
+#define MENU_ITEMS 9
 #define MENU_ROWS  5
 
 uint8_t g_rgb_level = 8;
@@ -59,7 +60,7 @@ static lv_obj_t *row_frame[5];
 
 static uint8_t sel;         /* 0..MENU_ITEMS-1 */
 static uint16_t top;        /* 列表滚动窗口 */
-static uint8_t level;       /* 0=list 1=IR学习 2=RGB 3=LCD 4=time 5=date 6=码库品牌 7=码库码组 8/9=遥控页 10=系统信息 */
+static uint8_t level;       /* 0=list 1=IR学习 2=RGB 3=LCD 4=time 5=date 6=码库品牌 7=码库码组 8/9=遥控页 10=系统信息 11=打地鼠设置 12=温湿度曲线 */
 static uint8_t active;
 static uint8_t ir_status;   /* 0=none 1=learning 2=done 3=timeout */
 static uint8_t edit_field;  /* time: 0=hour 1=minute; date: 0=year 1=month 2=day 3=weekday */
@@ -99,7 +100,7 @@ static const char *const ac_fan_names[4]  = { "自动", "低", "中", "高" };
 
 static const char *const menu_names[MENU_ITEMS] =
 {
-    "红外学习", "红外码库", "RGB亮度", "屏幕亮度", "时间调整", "日期调整", "系统信息", "打地鼠"
+    "红外学习", "红外码库", "RGB亮度", "屏幕亮度", "时间调整", "日期调整", "系统信息", "打地鼠", "温湿度记录"
 };
 
 static const int32_t row_y[5] = { 40, 78, 116, 154, 192 };
@@ -581,6 +582,12 @@ static void menu_update(void)
         return;
     }
 
+    if(level == 12)
+    {
+        EnvHistory_Tick();
+        return;
+    }
+
     if(level == 6 || level == 7)
     {
         ir_lib_update();
@@ -606,7 +613,7 @@ static void menu_update(void)
     {
         item = (uint8_t)(top + i);
 
-        set_list_fonts(i, (item == 1) || (item == 6) || (item == 7));
+        set_list_fonts(i, (item == 1) || (item == 6) || (item == 7) || (item == 8));
         lv_label_set_text(row_label[i], menu_names[item]);
 
         menu_row_style(i, item == sel);
@@ -718,6 +725,10 @@ static void menu_update(void)
 
             case 7:
                 lv_label_set_text(val_label[i], "设置");
+                break;
+
+            case 8:
+                lv_label_set_text(val_label[i], "查看");
                 break;
         }
     }
@@ -926,7 +937,7 @@ void Menu_OpenGameSettings(void)
 {
     Menu_Enter();
     game_level = Mole_GetLastLevel();
-    sel = (uint8_t)(MENU_ITEMS - 1U);
+    sel = (uint8_t)(MENU_ITEMS - 2U);   /* 打地鼠固定在第 8 项（索引 7） */
     ensure_visible(sel, &top, MENU_ITEMS);
     level = 11;
     menu_update();
@@ -941,6 +952,7 @@ void Menu_OpenGameSettings(void)
 void Menu_Exit(void)
 {
     IR_RequestLearnStop();
+    EnvHistory_Hide();
     active = 0;
     lv_screen_load(main_scr);
 }
@@ -1230,6 +1242,14 @@ void Menu_Confirm(void)
         return;
     }
 
+    if(level == 12)
+    {
+        EnvHistory_ForceSample();
+        EnvHistory_Tick();
+        Beep_Request(2700, 40);
+        return;
+    }
+
     if(level == 11)
     {
         Menu_Exit();
@@ -1278,11 +1298,17 @@ void Menu_Confirm(void)
             info_last_ms = lv_tick_get();
             level = 10;
         }
-        else
+        else if(sel == 7)
         {
             game_level = Mole_GetLastLevel();
             level = 11;
             printf("GAME MENU L%u\r\n", (unsigned)game_level);
+        }
+        else
+        {
+            level = 12;
+            EnvHistory_Show();
+            return;
         }
     }
     else if(level == 6)
@@ -1399,6 +1425,15 @@ void Menu_Back(void)
         return;
     }
 
+    if(level == 12)
+    {
+        EnvHistory_Hide();
+        lv_screen_load(menu_scr);
+        level = 0;
+        menu_update();
+        return;
+    }
+
     if(level == 10)
     {
         level = 0;
@@ -1453,6 +1488,12 @@ void Menu_Tick(void)
 {
     if(!active)
     {
+        return;
+    }
+
+    if(level == 12)
+    {
+        EnvHistory_Tick();
         return;
     }
 

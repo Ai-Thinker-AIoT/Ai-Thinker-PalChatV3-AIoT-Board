@@ -53,6 +53,7 @@
 #include "led_service.h"
 #include "game_mole.h"
 #include "psram_pool.h"
+#include "env_history.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -124,6 +125,7 @@ static void app_task(void *arg)
             {
                 case UI_EVT_SENSOR:
                     UI_DashSetSensor((int16_t)evt.a, (uint16_t)evt.b);
+                    EnvHistory_Push((int16_t)evt.a, (uint16_t)evt.b);
                     break;
 
                 case UI_EVT_TIME:
@@ -450,6 +452,7 @@ int main(void)
     printf("LVGL DISP OK\r\n");
 
     UI_DashInit();
+    EnvHistory_Init();  /* 温湿度历史缓冲 */
     IR_ServiceInit();   /* 先读回红外学习码，Menu_Init 才能显示 */
     Menu_Init();        /* 创建设置菜单，并记录主界面供退出返回 */
     Mole_Init();        /* 读回打地鼠最高分 */
@@ -475,6 +478,7 @@ int main(void)
     if(SHT30_Read(&temp, &rh) == 0)
     {
         UI_DashSetSensor(temp, rh);
+        EnvHistory_Push(temp, rh);
     }
 
     UI_SplashStart();   /* 上电 LOGO + 2 秒加载条 */
