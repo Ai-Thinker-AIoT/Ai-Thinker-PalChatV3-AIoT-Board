@@ -37,7 +37,7 @@ extern const lv_font_t cn_font_16;
 #define MOLE_RUN              2U
 #define MOLE_OVER             3U
 
-#define MOLE_GAME_SEC         30U
+#define MOLE_GAME_SEC         10U
 #define MOLE_LED_LEVEL        16U
 #define MOLE_NO_KEY           0xFFU
 #define MOLE_TV_KEY           7U      /* SW6 / 电视键 */
@@ -561,8 +561,8 @@ static void mole_create_screen(void)
     lv_obj_remove_flag(mole_timer_arc, LV_OBJ_FLAG_CLICKABLE);
     lv_arc_set_rotation(mole_timer_arc, 270);
     lv_arc_set_bg_angles(mole_timer_arc, 0, 360);
-    lv_arc_set_range(mole_timer_arc, 0, 300);
-    lv_arc_set_value(mole_timer_arc, 300);
+    lv_arc_set_range(mole_timer_arc, 0, (int32_t)(MOLE_GAME_SEC * 10U));
+    lv_arc_set_value(mole_timer_arc, (int32_t)(MOLE_GAME_SEC * 10U));
 
     mole_time_box = mole_box(mole_hero, 146, 30, 64, 32, COL_BG,
                              LV_OPA_TRANSP, 0, COL_BG, 0);
@@ -570,7 +570,7 @@ static void mole_create_screen(void)
     lv_obj_set_flex_align(mole_time_box, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(mole_time_box, 1, 0);
-    mole_time_label = mole_label_auto(mole_time_box, "30",
+    mole_time_label = mole_label_auto(mole_time_box, "10",
                                       &ui_font_24, COL_TEXT);
     mole_time_suffix = mole_label_auto(mole_time_box, "s",
                                        &cn_font_12, COL_MUTED);
@@ -812,11 +812,11 @@ static void mole_update_time(void)
         lv_arc_set_value(mole_timer_arc, (int32_t)tenths);
     }
 
-    if(sec <= 5U)
+    if(sec <= (MOLE_GAME_SEC / 3U))
     {
         color = 2U;
     }
-    else if(sec <= 10U)
+    else if(sec <= ((MOLE_GAME_SEC * 2U) / 3U))
     {
         color = 1U;
     }
@@ -873,7 +873,7 @@ static void mole_reset_values(void)
 /*********************************************************************
  * @fn      mole_start_round
  *
- * @brief   电视键开始一局：30 秒倒计时、按关卡速度出地鼠。
+ * @brief   电视键开始一局：10 秒倒计时、按关卡速度出地鼠。
  */
 static void mole_start_round(void)
 {
@@ -906,7 +906,7 @@ static void mole_start_round(void)
 /*********************************************************************
  * @fn      mole_finish
  *
- * @brief   30 秒到：收灯、记录最高分、显示结算。
+ * @brief   10 秒到：收灯、记录最高分、显示结算。
  */
 static void mole_finish(void)
 {

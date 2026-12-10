@@ -1151,7 +1151,7 @@ button:disabled{
                 <circle class="ring-track" cx="32" cy="32" r="26"></circle>
                 <circle class="ring-progress" id="ring" cx="32" cy="32" r="26"></circle>
               </svg>
-              <span class="timer-num"><b id="timeNum">30</b><em>s</em></span>
+              <span class="timer-num"><b id="timeNum">10</b><em>s</em></span>
             </div>
             <div class="float-layer" id="floatLayer"></div>
           </div>
@@ -1283,7 +1283,7 @@ button:disabled{
         <li>屏幕不画地鼠，<b>板载 8 颗 RGB 只亮 1 颗</b>，那颗就是地鼠。</li>
         <li>按亮灯旁边对应的按键当锤子，命中得 <b>10 + 连击×2</b> 分。</li>
         <li>敲错或地鼠缩回去，<b>连击清零</b>，蜂鸣器低音提示。</li>
-        <li>关卡 1–5 速度逐级加快；设置里选关，<b>默认停在上次玩的关卡</b>。</li>
+        <li><b>每局 10 秒</b>；关卡 1–5 速度逐级加快，设置里选关，<b>默认停在上次玩的关卡</b>。</li>
         <li>初始节奏：L1 900ms → L2 760ms → L3 640ms → L4 520ms → L5 420ms。</li>
         <li>待开始/结算时<b>按电视开始</b>；游戏中<b>长按灯返回</b>设置。</li>
         <li>历史最高分保存在 BKP，掉电（有 VBAT）不丢。</li>
@@ -1309,7 +1309,7 @@ button:disabled{
 
 <script>
 (function () {
-  var MAX_TIME = 30;
+  var MAX_TIME = 10;
   var RING_C = 2 * Math.PI * 26;
   var CONFETTI_COLORS = ['#86efac', '#ffb454', '#ff5d73', '#00b0ff', '#ff2d95', '#ffea00', '#ffffff'];
   var INITIAL_LEVEL = 3;
@@ -1434,8 +1434,10 @@ button:disabled{
     }
 
     ringEl.style.strokeDashoffset = String(RING_C * (1 - state.time / MAX_TIME));
-    timerEl.classList.toggle('warn', state.phase === 'run' && state.time <= 10 && state.time > 5);
-    timerEl.classList.toggle('low', state.time <= 5);
+    var warnAt = Math.floor(MAX_TIME * 2 / 3);
+    var lowAt = Math.floor(MAX_TIME / 3);
+    timerEl.classList.toggle('warn', state.phase === 'run' && state.time <= warnAt && state.time > lowAt);
+    timerEl.classList.toggle('low', state.time <= lowAt);
     comboPill.classList.toggle('hot', state.phase === 'run' && state.combo > 0);
     comboPill.classList.toggle('muted', state.phase === 'over');
 
