@@ -54,6 +54,71 @@ static uint8_t psram_wait_busy(void)
 }
 
 /*********************************************************************
+ * @fn      psram_wait_idle
+ *
+ * @brief   等待 PSRAM 控制器状态机回到空闲。
+ */
+static void psram_wait_idle(void)
+{
+    uint32_t timeout = PSRAM_BUSY_TIMEOUT;
+
+    while(((PSRAM->STATUS & PSRAM_STATE) != Idle_state) && (--timeout != 0U))
+    {
+    }
+}
+
+/*********************************************************************
+ * @fn      psram_read_reg
+ *
+ * @brief   读取 PSRAM 模式寄存器。
+ *
+ * @param[in] addr 模式寄存器号（MR0/MR4...）
+ *
+ * @return  寄存器值，超时返回 0xFFFFFFFF
+ */
+static uint32_t psram_read_reg(uint32_t addr)
+{
+    if(!psram_wait_busy())
+    {
+        return 0xFFFFFFFFU;
+    }
+
+    PSRAM_Set_MR_ADDR(addr);
+    PSRAM_Set_CMD((uint8_t)(PSRAM->CMD1_CFG & 0xFFU));
+    PSRAM_Set_Busy(ENABLE);
+    PSRAM_Set_MW(DISABLE);
+    if(!psram_wait_busy())
+    {
+        return 0xFFFFFFFFU;
+    }
+    return PSRAM->DATA;
+}
+
+/*********************************************************************
+ * @fn      psram_global_reset
+ *
+ * @brief   发送 PSRAM 全局复位命令，清掉异常低功耗/模式状态。
+ *
+ * @return  1=成功 0=失败
+ */
+static uint8_t psram_global_reset(void)
+{
+    if(!psram_wait_busy())
+    {
+        return 0U;
+    }
+
+    PSRAM_Set_CMD((uint8_t)((PSRAM->CMD1_CFG >> 16) & 0xFFU));
+    PSRAM_Set_Busy(ENABLE);
+    if(!psram_wait_busy())
+    {
+        return 0U;
+    }
+    Delay_Ms(1);
+    return 1U;
+}
+
+/*********************************************************************
  * @fn      psram_set_wr_latency
  *
  * @brief   写 MR4 写延迟（200MHz 档）。
@@ -129,6 +194,12 @@ static uint8_t psram_hw_init(void)
     PSRAMInit(&psram);
     Delay_Ms(1);
 
+    if(!psram_global_reset())
+    {
+        printf("PSRAM RESET FAIL\r\n");
+        return 0U;
+    }
+
     if(!psram_set_wr_latency())
     {
         return 0U;
@@ -137,6 +208,12 @@ static uint8_t psram_hw_init(void)
     {
         return 0U;
     }
+
+    printf("PSRAM REG ctlr=%08x tim=%08x lat=%08x cmd1=%08x\r\n",
+           (unsigned)PSRAM->CTLR, (unsigned)PSRAM->TIMING,
+           (unsigned)PSRAM->LATENCY, (unsigned)PSRAM->CMD1_CFG);
+    printf("PSRAM MR0=%04x MR4=%04x\r\n",
+           (unsigned)psram_read_reg(0x00), (unsigned)psram_read_reg(0x04));
     return 1U;
 }
 
@@ -162,6 +239,7 @@ static uint8_t psram_test_region(uint32_t base, uint32_t words)
         p[i] = expect;
     }
     __asm volatile("fence" ::: "memory");
+    psram_wait_idle();
 
     for(i = 0U; i < words; i++)
     {
@@ -181,6 +259,7 @@ static uint8_t psram_test_region(uint32_t base, uint32_t words)
         p[i] = expect;
     }
     __asm volatile("fence" ::: "memory");
+    psram_wait_idle();
 
     for(i = 0U; i < words; i++)
     {

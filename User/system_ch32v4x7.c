@@ -614,15 +614,15 @@ static void SetSYSCLK_400MHz_HCLK_200MHz_HSE(void)
 
     if (HSEStatus == (uint32_t)0x01)
     {
-      /* HCLK = SYSCLK /2 */
-      RCC->CFGR0 |= (uint32_t)RCC_HPRE_DIV2;
+      /* HCLK = SYSCLK（PSRAM 时钟跟随 SYSCLK，保持 200MHz） */
+      RCC->CFGR0 |= (uint32_t)RCC_HPRE_DIV1;
       /* PCLK2 = HCLK */
       RCC->CFGR0 |= (uint32_t)RCC_PPRE2_DIV1;
       /* PCLK1 = HCLK */
       RCC->CFGR0 |= (uint32_t)RCC_PPRE1_DIV1;
 
-      /* PLL configuration: HCLK = (HSE * 16) / 2 = 200 MHz */
-      RCC->CFGR0 |= (uint32_t)(RCC_PLLSRC_HSE | RCC_PLLMULL16);
+      /* PLL configuration: SYSCLK = HSE * 8 = 200 MHz, HCLK = 200 MHz */
+      RCC->CFGR0 |= (uint32_t)(RCC_PLLSRC_HSE | RCC_PLLMULL8);
 
       /* Enable PLL */
       RCC->CTLR |= RCC_PLLON;
