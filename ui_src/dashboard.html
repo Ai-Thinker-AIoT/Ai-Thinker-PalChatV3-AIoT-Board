@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>PalChatV3 扩展板状态</title>
+<style>
+  :root{
+    --bg:#0a0d12;
+    --panel:#11161d;
+    --text:#f2f5f8;
+    --muted:#8a97a6;
+    --dim:#5f6b78;
+    --green:#3ddc97;
+    --amber:#f5b84c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    width:240px;height:284px;overflow:hidden;
+    background:var(--bg);color:var(--text);
+    font-family:"Noto Sans CJK SC","SimHei","Microsoft YaHei",sans-serif;
+    padding:10px 12px;
+    display:flex;flex-direction:column;gap:7px;
+  }
+  .hdr{height:20px;display:flex;align-items:center;justify-content:space-between;}
+  .title{font-size:15px;line-height:18px;color:var(--text);}
+  .chip{display:flex;align-items:center;font-size:9px;line-height:12px;color:var(--green);}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:5px;}
+  .temp{height:66px;}
+  .big{font-size:40px;line-height:46px;color:var(--text);}
+  .hum{font-size:14px;line-height:18px;color:var(--muted);margin-top:2px;}
+  .grid{height:60px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px 12px;}
+  .cell{display:flex;align-items:center;}
+  .cdot{width:5px;height:5px;border-radius:50%;background:var(--green);margin-right:6px;}
+  .cname{font-size:11px;line-height:14px;color:var(--text);}
+  .cstat{font-size:9px;line-height:12px;color:var(--muted);}
+  .ir{height:58px;background:var(--panel);border-radius:10px;padding:8px 10px;}
+  .irhead{display:flex;align-items:center;justify-content:space-between;}
+  .k{font-size:9px;line-height:12px;color:var(--muted);}
+  .st{font-size:9px;line-height:12px;color:var(--amber);}
+  .code{font-size:14px;line-height:18px;color:var(--text);margin-top:2px;}
+  .bar{margin-top:5px;height:4px;border-radius:2px;background:#1c2530;}
+  .bar > div{height:4px;width:60%;border-radius:2px;background:var(--amber);}
+  .foot{height:24px;}
+  .frow{display:flex;align-items:center;justify-content:space-between;font-size:9px;line-height:12px;color:var(--muted);}
+  .hint{font-size:9px;line-height:12px;color:var(--dim);text-align:center;}
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="title">扩展板状态</div>
+    <div class="chip"><span class="dot"></span><span>在线</span></div>
+  </div>
+
+  <div class="temp">
+    <div class="big" data-lv-name="temp_label">24.5°C</div>
+    <div class="hum" data-lv-name="hum_label">湿度 56.2%</div>
+  </div>
+
+  <div class="grid">
+    <div class="cell"><span class="cdot"></span><div><div class="cname">屏幕</div><div class="cstat">240×284</div></div></div>
+    <div class="cell"><span class="cdot"></span><div><div class="cname">按键</div><div class="cstat">就绪</div></div></div>
+    <div class="cell"><span class="cdot"></span><div><div class="cname">灯带</div><div class="cstat">WS2812×8</div></div></div>
+    <div class="cell"><span class="cdot"></span><div><div class="cname">红外</div><div class="cstat">在线</div></div></div>
+  </div>
+
+  <div class="ir">
+    <div class="irhead"><span class="k">红外 · 当前码</span><span class="st" data-lv-name="ir_state">待发送</span></div>
+    <div class="code" data-lv-name="ir_code">美的 · 0x0302</div>
+    <div class="bar"><div data-lv-name="ir_bar"></div></div>
+  </div>
+
+  <div class="foot">
+    <div class="frow"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+    <div class="hint">长按 SW2 进入红外菜单</div>
+  </div>
+</body>
+</html>

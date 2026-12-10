@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>仪表盘样式备选（240×284）</title>
+<style>
+  body{margin:0;padding:26px;background:#0e1015;color:#cfd6df;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;}
+  h1{font-size:18px;font-weight:normal;color:#e6edf3;margin:0 0 6px;}
+  .sub{font-size:12px;color:#8b98a5;margin:0 0 22px;}
+  .gallery{display:grid;grid-template-columns:repeat(5, 300px);gap:26px 22px;justify-content:center;}
+  .slot h3{font-size:12px;color:#9aa7b4;font-weight:normal;margin:0 0 7px;}
+  .viewport{width:300px;height:355px;position:relative;overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px #232a35,0 10px 24px rgba(0,0,0,.35);}
+  .screen{width:240px;height:284px;position:absolute;left:0;top:0;transform:scale(1.25);transform-origin:0 0;overflow:hidden;}
+  .screen *{box-sizing:border-box;margin:0;padding:0;}
+
+  /* ---------------- 1 霓虹赛博 ---------------- */
+  .v1{background:linear-gradient(150deg,#070b16,#101a33);color:#e5f3ff;padding:10px;display:flex;flex-direction:column;gap:6px;}
+  .v1-hdr{height:20px;display:flex;align-items:center;justify-content:space-between;}
+  .v1-title{font-size:14px;line-height:18px;color:#67e8f9;}
+  .v1-chip{display:flex;align-items:center;font-size:9px;line-height:12px;color:#67e8f9;border:1px solid #22d3ee;border-radius:20px;padding:2px 7px;}
+  .v1-dot{width:5px;height:5px;border-radius:50%;background:#22d3ee;margin-right:4px;}
+  .v1-temp{height:68px;border:1px solid #1e3a5f;border-radius:12px;background:rgba(34,211,238,0.05);padding:7px 10px;}
+  .v1-big{font-size:34px;line-height:38px;color:#67e8f9;}
+  .v1-hum{font-size:11px;line-height:15px;color:#93a6c4;margin-top:2px;}
+  .v1-grid{height:56px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .v1-pill{font-size:9px;line-height:14px;border:1px solid #2a3f5f;border-radius:8px;padding:0 7px;color:#cfe6ff;background:rgba(80,120,200,0.10);display:flex;align-items:center;}
+  .v1-pill b{color:#67e8f9;font-weight:normal;margin-left:auto;}
+  .v1-ir{height:54px;border:1px solid #6b21a8;border-radius:12px;background:rgba(232,121,249,0.07);padding:6px 10px;}
+  .v1-irrow{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#c4b5fd;}
+  .v1-st{color:#e879f9;}
+  .v1-code{font-size:12px;line-height:16px;margin-top:2px;color:#f5d0fe;}
+  .v1-bar{margin-top:4px;height:4px;border-radius:2px;background:#2a1a3f;}
+  .v1-bar>div{height:4px;width:60%;border-radius:2px;background:#e879f9;}
+  .v1-foot{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#93a6c4;}
+  .v1-hint{font-size:9px;line-height:12px;color:#5c6b82;text-align:center;}
+
+  /* ---------------- 2 柔和黏土 ---------------- */
+  .v2{background:#e9edf4;color:#2b3445;padding:12px;display:flex;flex-direction:column;gap:6px;}
+  .v2-hdr{height:18px;display:flex;align-items:center;justify-content:space-between;}
+  .v2-title{font-size:14px;line-height:17px;color:#3b465c;}
+  .v2-chip{display:flex;align-items:center;font-size:9px;line-height:12px;color:#0f9d76;}
+  .v2-dot{width:5px;height:5px;border-radius:50%;background:#22c55e;margin-right:4px;}
+  .v2-card{background:#f6f8fc;border-radius:16px;box-shadow:0 5px 12px rgba(70,90,130,0.16);}
+  .v2-temp{height:80px;padding:9px 12px;}
+  .v2-big{font-size:36px;line-height:40px;color:#ff6b5e;}
+  .v2-hum{font-size:11px;line-height:15px;color:#77839a;margin-top:3px;}
+  .v2-grid{height:60px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .v2-tile{padding:6px 9px;display:flex;flex-direction:column;justify-content:center;}
+  .v2-tname{font-size:10px;line-height:13px;color:#2b3445;}
+  .v2-tstat{font-size:8px;line-height:11px;color:#77839a;margin-top:1px;}
+  .v2-ir{height:54px;background:#e3f6f1;box-shadow:none;padding:7px 12px;}
+  .v2-irrow{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#0f766e;}
+  .v2-st{color:#d97706;}
+  .v2-code{font-size:12px;line-height:16px;color:#134e4a;margin-top:1px;}
+  .v2-bar{margin-top:4px;height:4px;border-radius:2px;background:#bfe5da;}
+  .v2-bar>div{height:4px;width:60%;border-radius:2px;background:#14b8a6;}
+  .v2-foot{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#77839a;}
+  .v2-hint{font-size:9px;line-height:12px;color:#98a2b3;text-align:center;}
+
+  /* ---------------- 3 彩色便当 ---------------- */
+  .v3{background:#0d0f14;color:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;}
+  .v3-hdr{height:20px;display:flex;align-items:center;justify-content:space-between;}
+  .v3-title{font-size:14px;line-height:18px;color:#e5e7eb;}
+  .v3-chip{font-size:9px;line-height:12px;color:#34d399;background:#1f2937;border-radius:20px;padding:2px 8px;}
+  .v3-top{height:80px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px;}
+  .v3-btile{background:linear-gradient(145deg,#1d4ed8,#3b82f6);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;}
+  .v3-big{font-size:28px;line-height:32px;color:#fff;}
+  .v3-bsub{font-size:9px;line-height:12px;color:#dbeafe;margin-top:2px;}
+  .v3-htile{background:linear-gradient(145deg,#7c3aed,#a855f7);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;}
+  .v3-hval{font-size:20px;line-height:24px;color:#fff;}
+  .v3-hsub{font-size:9px;line-height:12px;color:#ede9fe;margin-top:2px;}
+  .v3-mid{height:50px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .v3-mtile{background:#111827;border-radius:10px;padding:5px 8px;display:flex;flex-direction:column;justify-content:center;}
+  .v3-mname{font-size:10px;line-height:13px;color:#e5e7eb;}
+  .v3-mstat{font-size:8px;line-height:11px;color:#9ca3af;}
+  .v3-ir{height:56px;background:#111827;border-radius:14px;padding:7px 10px;}
+  .v3-irrow{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#9ca3af;}
+  .v3-st{color:#fbbf24;}
+  .v3-code{font-size:12px;line-height:16px;color:#fde68a;margin-top:1px;}
+  .v3-bar{margin-top:4px;height:4px;border-radius:2px;background:#1f2937;}
+  .v3-bar>div{height:4px;width:60%;border-radius:2px;background:#f59e0b;}
+  .v3-foot{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#9ca3af;}
+  .v3-hint{font-size:9px;line-height:12px;color:#6b7280;text-align:center;}
+
+  /* ---------------- 4 毛玻璃 ---------------- */
+  .v4{background:linear-gradient(160deg,#1b2340,#3a1e4f);color:#f4f6ff;padding:10px;display:flex;flex-direction:column;gap:6px;}
+  .v4-hdr{height:20px;display:flex;align-items:center;justify-content:space-between;}
+  .v4-title{font-size:14px;line-height:18px;color:#e0e7ff;}
+  .v4-chip{display:flex;align-items:center;font-size:9px;line-height:12px;color:#a5b4fc;background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:2px 7px;}
+  .v4-dot{width:5px;height:5px;border-radius:50%;background:#a5b4fc;margin-right:4px;}
+  .v4-temp{height:70px;background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.20);border-radius:14px;padding:7px 12px;}
+  .v4-big{font-size:34px;line-height:38px;color:#fff;}
+  .v4-hum{font-size:11px;line-height:15px;color:#c7d2fe;margin-top:2px;}
+  .v4-grid{height:56px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .v4-item{display:flex;align-items:center;font-size:9px;line-height:12px;color:#c7d2fe;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:0 8px;}
+  .v4-item b{color:#f0abfc;font-weight:normal;margin-left:auto;}
+  .v4-ir{height:56px;background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.20);border-radius:14px;padding:6px 10px;}
+  .v4-irrow{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#c7d2fe;}
+  .v4-st{color:#f0abfc;}
+  .v4-code{font-size:12px;line-height:16px;color:#fce7f3;margin-top:1px;}
+  .v4-bar{margin-top:4px;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);}
+  .v4-bar>div{height:4px;width:60%;border-radius:2px;background:#f0abfc;}
+  .v4-foot{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#c7d2fe;}
+  .v4-hint{font-size:9px;line-height:12px;color:#8b93c9;text-align:center;}
+
+  /* ---------------- 5 复古终端 ---------------- */
+  .v5{background:#040704;color:#39ff7a;padding:9px;display:flex;flex-direction:column;gap:5px;}
+  .v5-hdr{height:18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px dashed #1f5a35;padding-bottom:3px;}
+  .v5-title{font-size:12px;line-height:15px;color:#39ff7a;}
+  .v5-chip{font-size:9px;line-height:12px;color:#fbbf24;}
+  .v5-temp{height:68px;border:1px solid #1f5a35;padding:6px 8px;}
+  .v5-big{font-size:34px;line-height:38px;color:#7dffa8;}
+  .v5-hum{font-size:11px;line-height:15px;color:#39ff7a;opacity:.75;margin-top:2px;}
+  .v5-grid{height:52px;display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+  .v5-cell{display:flex;align-items:center;font-size:9px;line-height:12px;border:1px solid #173d26;padding:0 6px;color:#39ff7a;}
+  .v5-cell b{color:#fbbf24;font-weight:normal;margin-left:auto;}
+  .v5-ir{height:52px;border:1px solid #5a4a1f;padding:6px 8px;color:#fbbf24;}
+  .v5-irrow{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#fbbf24;}
+  .v5-code{font-size:12px;line-height:15px;color:#ffd166;margin-top:1px;}
+  .v5-bar{margin-top:4px;height:4px;background:#1a3a26;}
+  .v5-bar>div{height:4px;width:60%;background:#39ff7a;}
+  .v5-foot{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#2f7a4a;}
+  .v5-hint{font-size:9px;line-height:12px;color:#2f7a4a;text-align:center;}
+
+  /* ---------------- 6 日落渐变 ---------------- */
+  .v6{background:linear-gradient(180deg,#ffb199,#ff6a88 55%,#ff99ac);color:#4a2b33;padding:10px;display:flex;flex-direction:column;gap:6px;}
+  .v6-hdr{height:20px;display:flex;align-items:center;justify-content:space-between;}
+  .v6-title{font-size:14px;line-height:18px;color:#5c2a36;}
+  .v6-chip{display:flex;align-items:center;font-size:9px;line-height:12px;color:#fff;background:rgba(255,255,255,0.28);border-radius:20px;padding:2px 8px;}
+  .v6-dot{width:5px;height:5px;border-radius:50%;background:#fff;margin-right:4px;}
+  .v6-card{background:rgba(255,255,255,0.90);border-radius:14px;box-shadow:0 5px 12px rgba(120,40,60,0.18);}
+  .v6-temp{height:72px;padding:8px 12px;}
+  .v6-big{font-size:34px;line-height:38px;color:#d6336c;}
+  .v6-hum{font-size:11px;line-height:15px;color:#8a5a68;margin-top:2px;}
+  .v6-grid{height:56px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .v6-tile{padding:6px 9px;display:flex;flex-direction:column;justify-content:center;}
+  .v6-tname{font-size:10px;line-height:13px;color:#5c2a36;}
+  .v6-tstat{font-size:8px;line-height:11px;color:#8a5a68;}
+  .v6-ir{height:54px;background:rgba(255,255,255,0.90);box-shadow:none;padding:6px 10px;}
+  .v6-irrow{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#8a5a68;}
+  .v6-st{color:#c2255c;}
+  .v6-code{font-size:12px;line-height:16px;color:#4a2b33;margin-top:1px;}
+  .v6-bar{margin-top:4px;height:4px;border-radius:2px;background:#f3d5dc;}
+  .v6-bar>div{height:4px;width:60%;border-radius:2px;background:#ff6a88;}
+  .v6-foot{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#7a4652;}
+  .v6-hint{font-size:9px;line-height:12px;color:#8f5d68;text-align:center;}
+
+  /* ---------------- 7 极简白 ---------------- */
+  .v7{background:#fbfbfd;color:#16181d;padding:12px;display:flex;flex-direction:column;gap:7px;}
+  .v7-hdr{height:18px;display:flex;align-items:center;justify-content:space-between;}
+  .v7-title{font-size:15px;line-height:18px;color:#111;}
+  .v7-chip{display:flex;align-items:center;font-size:9px;line-height:12px;color:#16a34a;}
+  .v7-dot{width:5px;height:5px;border-radius:50%;background:#16a34a;margin-right:4px;}
+  .v7-temp{height:74px;border-bottom:1px solid #e5e7eb;padding-bottom:6px;}
+  .v7-big{font-size:38px;line-height:42px;color:#111;}
+  .v7-hum{font-size:11px;line-height:15px;color:#6b7280;margin-top:2px;}
+  .v7-grid{height:54px;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;}
+  .v7-cell{display:flex;align-items:center;font-size:9px;line-height:12px;color:#374151;border-bottom:1px solid #f0f2f5;}
+  .v7-cell b{color:#9ca3af;font-weight:normal;margin-left:auto;}
+  .v7-ir{height:52px;background:#f3f4f6;border-radius:10px;padding:6px 10px;}
+  .v7-irrow{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#6b7280;}
+  .v7-st{color:#2563eb;}
+  .v7-code{font-size:12px;line-height:16px;color:#111;margin-top:1px;}
+  .v7-bar{margin-top:4px;height:4px;border-radius:2px;background:#d1d5db;}
+  .v7-bar>div{height:4px;width:60%;border-radius:2px;background:#2563eb;}
+  .v7-foot{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#9ca3af;}
+  .v7-hint{font-size:9px;line-height:12px;color:#b3bac4;text-align:center;}
+
+  /* ---------------- 8 马卡龙 ---------------- */
+  .v8{background:#f5f3ff;color:#4c1d95;padding:10px;display:flex;flex-direction:column;gap:6px;}
+  .v8-hdr{height:20px;display:flex;align-items:center;justify-content:space-between;}
+  .v8-title{font-size:14px;line-height:18px;color:#6d28d9;}
+  .v8-chip{font-size:9px;line-height:12px;color:#15803d;background:#dcfce7;border-radius:20px;padding:2px 8px;}
+  .v8-temp{height:76px;background:#ede9fe;border-radius:16px;padding:8px 12px;}
+  .v8-big{font-size:32px;line-height:36px;color:#7c3aed;}
+  .v8-hum{font-size:11px;line-height:15px;color:#8b5cf6;margin-top:2px;}
+  .v8-grid{height:56px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .v8-tile{border-radius:12px;padding:5px 9px;display:flex;flex-direction:column;justify-content:center;}
+  .v8-c1{background:#e0f2fe;} .v8-c2{background:#dcfce7;} .v8-c3{background:#fef3c7;} .v8-c4{background:#fce7f3;}
+  .v8-tname{font-size:10px;line-height:13px;color:#1e3a5f;}
+  .v8-tstat{font-size:8px;line-height:11px;color:#64748b;}
+  .v8-c3 .v8-tname{color:#92400e;} .v8-c4 .v8-tname{color:#9d174d;}
+  .v8-ir{height:54px;background:#fdf2f8;border-radius:16px;padding:6px 10px;}
+  .v8-irrow{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#9d174d;}
+  .v8-st{color:#db2777;}
+  .v8-code{font-size:12px;line-height:16px;color:#831843;margin-top:1px;}
+  .v8-bar{margin-top:4px;height:4px;border-radius:2px;background:#fbcfe8;}
+  .v8-bar>div{height:4px;width:60%;border-radius:2px;background:#ec4899;}
+  .v8-foot{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#8b5cf6;}
+  .v8-hint{font-size:9px;line-height:12px;color:#a78bfa;text-align:center;}
+
+  /* ---------------- 9 蓝图工业 ---------------- */
+  .v9{background:#0a1c2e;color:#dbeafe;padding:10px;display:flex;flex-direction:column;gap:5px;}
+  .v9-hdr{height:18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #12324a;padding-bottom:3px;}
+  .v9-title{font-size:13px;line-height:16px;color:#93c5fd;}
+  .v9-chip{font-size:9px;line-height:12px;color:#fbbf24;}
+  .v9-temp{height:64px;border:1px solid #1e4d6b;padding:6px 8px;display:flex;align-items:center;}
+  .v9-big{font-size:32px;line-height:36px;color:#fbbf24;}
+  .v9-hum{font-size:10px;line-height:14px;color:#93c5fd;margin-left:10px;}
+  .v9-grid{height:56px;display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+  .v9-cell{display:flex;align-items:center;font-size:9px;line-height:12px;border:1px solid #12324a;padding:0 6px;color:#93c5fd;}
+  .v9-cell b{color:#dbeafe;font-weight:normal;margin-left:auto;}
+  .v9-ir{height:52px;border:1px solid #1e4d6b;padding:6px 8px;}
+  .v9-irrow{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#5b7a94;}
+  .v9-st{color:#fbbf24;}
+  .v9-code{font-size:12px;line-height:15px;color:#fbbf24;margin-top:1px;}
+  .v9-bar{margin-top:4px;height:4px;background:#12324a;}
+  .v9-bar>div{height:4px;width:60%;background:#fbbf24;}
+  .v9-foot{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#5b7a94;}
+  .v9-hint{font-size:9px;line-height:12px;color:#3d5a73;text-align:center;}
+
+  /* ---------------- 10 糖果圆角 ---------------- */
+  .v10{background:#fff7f9;color:#3f3d56;padding:10px;display:flex;flex-direction:column;gap:6px;}
+  .v10-hdr{height:20px;display:flex;align-items:center;justify-content:space-between;}
+  .v10-title{font-size:14px;line-height:18px;color:#e11d48;}
+  .v10-chip{font-size:9px;line-height:12px;color:#be123c;background:#ffe4e6;border-radius:20px;padding:2px 8px;}
+  .v10-temp{height:76px;background:#ffe4e6;border-radius:20px;padding:8px 14px;}
+  .v10-big{font-size:32px;line-height:36px;color:#e11d48;}
+  .v10-hum{font-size:11px;line-height:15px;color:#9f1239;margin-top:2px;}
+  .v10-grid{height:54px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .v10-tile{border-radius:12px;padding:4px 9px;display:flex;flex-direction:column;justify-content:center;}
+  .v10-p1{background:#e0f2fe;} .v10-p2{background:#dcfce7;} .v10-p3{background:#fef9c3;} .v10-p4{background:#fae8ff;}
+  .v10-tname{font-size:10px;line-height:13px;color:#334155;}
+  .v10-tstat{font-size:8px;line-height:11px;color:#64748b;}
+  .v10-ir{height:56px;background:#eef2ff;border-radius:16px;padding:6px 10px;}
+  .v10-irrow{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#6366f1;}
+  .v10-st{color:#f59e0b;}
+  .v10-code{font-size:12px;line-height:16px;color:#312e81;margin-top:1px;}
+  .v10-bar{margin-top:4px;height:4px;border-radius:2px;background:#c7d2fe;}
+  .v10-bar>div{height:4px;width:60%;border-radius:2px;background:#6366f1;}
+  .v10-foot{display:flex;justify-content:space-between;font-size:9px;line-height:12px;color:#94a3b8;}
+  .v10-hint{font-size:9px;line-height:12px;color:#c4b5fd;text-align:center;}
+</style>
+</head>
+<body>
+<h1>仪表盘样式备选（实际 240×284，预览放大 1.25×）</h1>
+<div class="sub">选定编号后告诉我，我把它做成正式 dashboard 并转换集成。</div>
+
+<div class="gallery">
+
+  <div class="slot"><h3>1 · 霓虹赛博（暗）</h3>
+    <div class="viewport"><div class="screen v1">
+      <div class="v1-hdr"><div class="v1-title">扩展板状态</div><div class="v1-chip"><span class="v1-dot"></span>在线</div></div>
+      <div class="v1-temp"><div class="v1-big" data-lv-name="temp_label">24.5°C</div><div class="v1-hum" data-lv-name="hum_label">湿度 56.2%</div></div>
+      <div class="v1-grid">
+        <div class="v1-pill">屏幕<b>240×284</b></div><div class="v1-pill">按键<b>就绪</b></div>
+        <div class="v1-pill">灯带<b>×8</b></div><div class="v1-pill">红外<b>在线</b></div>
+      </div>
+      <div class="v1-ir">
+        <div class="v1-irrow"><span>红外 · 当前码</span><span class="v1-st" data-lv-name="ir_state">待发送</span></div>
+        <div class="v1-code" data-lv-name="ir_code">美的 · 0x0302</div>
+        <div class="v1-bar"><div data-lv-name="ir_bar"></div></div>
+      </div>
+      <div class="v1-foot"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+      <div class="v1-hint">长按 SW2 进入红外菜单</div>
+    </div></div>
+  </div>
+
+  <div class="slot"><h3>2 · 柔和黏土（浅）</h3>
+    <div class="viewport"><div class="screen v2">
+      <div class="v2-hdr"><div class="v2-title">扩展板状态</div><div class="v2-chip"><span class="v2-dot"></span>在线</div></div>
+      <div class="v2-card v2-temp"><div class="v2-big" data-lv-name="temp_label">24.5°C</div><div class="v2-hum" data-lv-name="hum_label">湿度 56.2%</div></div>
+      <div class="v2-grid">
+        <div class="v2-card v2-tile"><div class="v2-tname">屏幕</div><div class="v2-tstat">240×284</div></div>
+        <div class="v2-card v2-tile"><div class="v2-tname">按键</div><div class="v2-tstat">就绪</div></div>
+        <div class="v2-card v2-tile"><div class="v2-tname">灯带</div><div class="v2-tstat">WS2812×8</div></div>
+        <div class="v2-card v2-tile"><div class="v2-tname">红外</div><div class="v2-tstat">在线</div></div>
+      </div>
+      <div class="v2-ir v2-card">
+        <div class="v2-irrow"><span>红外 · 当前码</span><span class="v2-st" data-lv-name="ir_state">待发送</span></div>
+        <div class="v2-code" data-lv-name="ir_code">美的 · 0x0302</div>
+        <div class="v2-bar"><div data-lv-name="ir_bar"></div></div>
+      </div>
+      <div class="v2-foot"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+      <div class="v2-hint">长按 SW2 进入红外菜单</div>
+    </div></div>
+  </div>
+
+  <div class="slot"><h3>3 · 彩色便当（暗）</h3>
+    <div class="viewport"><div class="screen v3">
+      <div class="v3-hdr"><div class="v3-title">扩展板状态</div><div class="v3-chip">● 在线</div></div>
+      <div class="v3-top">
+        <div class="v3-btile"><div class="v3-big" data-lv-name="temp_label">24.5°C</div><div class="v3-bsub">温度</div></div>
+        <div class="v3-htile"><div class="v3-hval" data-lv-name="hum_label">56.2%</div><div class="v3-hsub">湿度</div></div>
+      </div>
+      <div class="v3-mid">
+        <div class="v3-mtile"><div class="v3-mname">屏幕</div><div class="v3-mstat">240×284</div></div>
+        <div class="v3-mtile"><div class="v3-mname">按键</div><div class="v3-mstat">就绪</div></div>
+        <div class="v3-mtile"><div class="v3-mname">灯带</div><div class="v3-mstat">WS2812×8</div></div>
+        <div class="v3-mtile"><div class="v3-mname">红外</div><div class="v3-mstat">在线</div></div>
+      </div>
+      <div class="v3-ir">
+        <div class="v3-irrow"><span>红外 · 当前码</span><span class="v3-st" data-lv-name="ir_state">待发送</span></div>
+        <div class="v3-code" data-lv-name="ir_code">美的 · 0x0302</div>
+        <div class="v3-bar"><div data-lv-name="ir_bar"></div></div>
+      </div>
+      <div class="v3-foot"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+      <div class="v3-hint">长按 SW2 进入红外菜单</div>
+    </div></div>
+  </div>
+
+  <div class="slot"><h3>4 · 毛玻璃（暗紫）</h3>
+    <div class="viewport"><div class="screen v4">
+      <div class="v4-hdr"><div class="v4-title">扩展板状态</div><div class="v4-chip"><span class="v4-dot"></span>在线</div></div>
+      <div class="v4-temp"><div class="v4-big" data-lv-name="temp_label">24.5°C</div><div class="v4-hum" data-lv-name="hum_label">湿度 56.2%</div></div>
+      <div class="v4-grid">
+        <div class="v4-item">屏幕<b>240×284</b></div><div class="v4-item">按键<b>就绪</b></div>
+        <div class="v4-item">灯带<b>×8</b></div><div class="v4-item">红外<b>在线</b></div>
+      </div>
+      <div class="v4-ir">
+        <div class="v4-irrow"><span>红外 · 当前码</span><span class="v4-st" data-lv-name="ir_state">待发送</span></div>
+        <div class="v4-code" data-lv-name="ir_code">美的 · 0x0302</div>
+        <div class="v4-bar"><div data-lv-name="ir_bar"></div></div>
+      </div>
+      <div class="v4-foot"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+      <div class="v4-hint">长按 SW2 进入红外菜单</div>
+    </div></div>
+  </div>
+
+  <div class="slot"><h3>5 · 复古终端（黑绿）</h3>
+    <div class="viewport"><div class="screen v5">
+      <div class="v5-hdr"><div class="v5-title">EXT-BOARD // STATUS</div><div class="v5-chip">[ OK ]</div></div>
+      <div class="v5-temp"><div class="v5-big" data-lv-name="temp_label">24.5°C</div><div class="v5-hum" data-lv-name="hum_label">湿度 56.2%</div></div>
+      <div class="v5-grid">
+        <div class="v5-cell">屏幕<b>240×284</b></div><div class="v5-cell">按键<b>就绪</b></div>
+        <div class="v5-cell">灯带<b>×8</b></div><div class="v5-cell">红外<b>在线</b></div>
+      </div>
+      <div class="v5-ir">
+        <div class="v5-irrow"><span>IR &gt; 当前码</span><span data-lv-name="ir_state">待发送</span></div>
+        <div class="v5-code" data-lv-name="ir_code">美的 · 0x0302</div>
+        <div class="v5-bar"><div data-lv-name="ir_bar"></div></div>
+      </div>
+      <div class="v5-foot"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+      <div class="v5-hint">长按 SW2 进入红外菜单</div>
+    </div></div>
+  </div>
+
+  <div class="slot"><h3>6 · 日落渐变（暖）</h3>
+    <div class="viewport"><div class="screen v6">
+      <div class="v6-hdr"><div class="v6-title">扩展板状态</div><div class="v6-chip"><span class="v6-dot"></span>在线</div></div>
+      <div class="v6-card v6-temp"><div class="v6-big" data-lv-name="temp_label">24.5°C</div><div class="v6-hum" data-lv-name="hum_label">湿度 56.2%</div></div>
+      <div class="v6-grid">
+        <div class="v6-card v6-tile"><div class="v6-tname">屏幕</div><div class="v6-tstat">240×284</div></div>
+        <div class="v6-card v6-tile"><div class="v6-tname">按键</div><div class="v6-tstat">就绪</div></div>
+        <div class="v6-card v6-tile"><div class="v6-tname">灯带</div><div class="v6-tstat">WS2812×8</div></div>
+        <div class="v6-card v6-tile"><div class="v6-tname">红外</div><div class="v6-tstat">在线</div></div>
+      </div>
+      <div class="v6-ir">
+        <div class="v6-irrow"><span>红外 · 当前码</span><span class="v6-st" data-lv-name="ir_state">待发送</span></div>
+        <div class="v6-code" data-lv-name="ir_code">美的 · 0x0302</div>
+        <div class="v6-bar"><div data-lv-name="ir_bar"></div></div>
+      </div>
+      <div class="v6-foot"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+      <div class="v6-hint">长按 SW2 进入红外菜单</div>
+    </div></div>
+  </div>
+
+  <div class="slot"><h3>7 · 极简白</h3>
+    <div class="viewport"><div class="screen v7">
+      <div class="v7-hdr"><div class="v7-title">扩展板状态</div><div class="v7-chip"><span class="v7-dot"></span>在线</div></div>
+      <div class="v7-temp"><div class="v7-big" data-lv-name="temp_label">24.5°C</div><div class="v7-hum" data-lv-name="hum_label">湿度 56.2%</div></div>
+      <div class="v7-grid">
+        <div class="v7-cell">屏幕<b>240×284</b></div><div class="v7-cell">按键<b>就绪</b></div>
+        <div class="v7-cell">灯带<b>×8</b></div><div class="v7-cell">红外<b>在线</b></div>
+      </div>
+      <div class="v7-ir">
+        <div class="v7-irrow"><span>红外 · 当前码</span><span class="v7-st" data-lv-name="ir_state">待发送</span></div>
+        <div class="v7-code" data-lv-name="ir_code">美的 · 0x0302</div>
+        <div class="v7-bar"><div data-lv-name="ir_bar"></div></div>
+      </div>
+      <div class="v7-foot"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+      <div class="v7-hint">长按 SW2 进入红外菜单</div>
+    </div></div>
+  </div>
+
+  <div class="slot"><h3>8 · 马卡龙（浅彩）</h3>
+    <div class="viewport"><div class="screen v8">
+      <div class="v8-hdr"><div class="v8-title">扩展板状态</div><div class="v8-chip">● 在线</div></div>
+      <div class="v8-temp"><div class="v8-big" data-lv-name="temp_label">24.5°C</div><div class="v8-hum" data-lv-name="hum_label">湿度 56.2%</div></div>
+      <div class="v8-grid">
+        <div class="v8-tile v8-c1"><div class="v8-tname">屏幕</div><div class="v8-tstat">240×284</div></div>
+        <div class="v8-tile v8-c2"><div class="v8-tname">按键</div><div class="v8-tstat">就绪</div></div>
+        <div class="v8-tile v8-c3"><div class="v8-tname">灯带</div><div class="v8-tstat">WS2812×8</div></div>
+        <div class="v8-tile v8-c4"><div class="v8-tname">红外</div><div class="v8-tstat">在线</div></div>
+      </div>
+      <div class="v8-ir">
+        <div class="v8-irrow"><span>红外 · 当前码</span><span class="v8-st" data-lv-name="ir_state">待发送</span></div>
+        <div class="v8-code" data-lv-name="ir_code">美的 · 0x0302</div>
+        <div class="v8-bar"><div data-lv-name="ir_bar"></div></div>
+      </div>
+      <div class="v8-foot"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+      <div class="v8-hint">长按 SW2 进入红外菜单</div>
+    </div></div>
+  </div>
+
+  <div class="slot"><h3>9 · 蓝图工业（深蓝）</h3>
+    <div class="viewport"><div class="screen v9">
+      <div class="v9-hdr"><div class="v9-title">EXT-BOARD 状态面板</div><div class="v9-chip">[ OK ]</div></div>
+      <div class="v9-temp"><div class="v9-big" data-lv-name="temp_label">24.5°C</div><div class="v9-hum" data-lv-name="hum_label">湿度 56.2%</div></div>
+      <div class="v9-grid">
+        <div class="v9-cell">屏幕<b>240×284</b></div><div class="v9-cell">按键<b>就绪</b></div>
+        <div class="v9-cell">灯带<b>×8</b></div><div class="v9-cell">红外<b>在线</b></div>
+      </div>
+      <div class="v9-ir">
+        <div class="v9-irrow"><span>IR 当前码</span><span class="v9-st" data-lv-name="ir_state">待发送</span></div>
+        <div class="v9-code" data-lv-name="ir_code">美的 · 0x0302</div>
+        <div class="v9-bar"><div data-lv-name="ir_bar"></div></div>
+      </div>
+      <div class="v9-foot"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+      <div class="v9-hint">长按 SW2 进入红外菜单</div>
+    </div></div>
+  </div>
+
+  <div class="slot"><h3>10 · 糖果圆角（浅粉）</h3>
+    <div class="viewport"><div class="screen v10">
+      <div class="v10-hdr"><div class="v10-title">扩展板状态</div><div class="v10-chip">● 在线</div></div>
+      <div class="v10-temp"><div class="v10-big" data-lv-name="temp_label">24.5°C</div><div class="v10-hum" data-lv-name="hum_label">湿度 56.2%</div></div>
+      <div class="v10-grid">
+        <div class="v10-tile v10-p1"><div class="v10-tname">屏幕</div><div class="v10-tstat">240×284</div></div>
+        <div class="v10-tile v10-p2"><div class="v10-tname">按键</div><div class="v10-tstat">就绪</div></div>
+        <div class="v10-tile v10-p3"><div class="v10-tname">灯带</div><div class="v10-tstat">WS2812×8</div></div>
+        <div class="v10-tile v10-p4"><div class="v10-tname">红外</div><div class="v10-tstat">在线</div></div>
+      </div>
+      <div class="v10-ir">
+        <div class="v10-irrow"><span>红外 · 当前码</span><span class="v10-st" data-lv-name="ir_state">待发送</span></div>
+        <div class="v10-code" data-lv-name="ir_code">美的 · 0x0302</div>
+        <div class="v10-bar"><div data-lv-name="ir_bar"></div></div>
+      </div>
+      <div class="v10-foot"><span data-lv-name="fps_label">FPS 24</span><span>LVGL 9.4</span></div>
+      <div class="v10-hint">长按 SW2 进入红外菜单</div>
+    </div></div>
+  </div>
+
+</div>
+</body>
+</html>
