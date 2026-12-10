@@ -95,30 +95,6 @@ static uint32_t psram_read_reg(uint32_t addr)
 }
 
 /*********************************************************************
- * @fn      psram_global_reset
- *
- * @brief   发送 PSRAM 全局复位命令，清掉异常低功耗/模式状态。
- *
- * @return  1=成功 0=失败
- */
-static uint8_t psram_global_reset(void)
-{
-    if(!psram_wait_busy())
-    {
-        return 0U;
-    }
-
-    PSRAM_Set_CMD((uint8_t)((PSRAM->CMD1_CFG >> 16) & 0xFFU));
-    PSRAM_Set_Busy(ENABLE);
-    if(!psram_wait_busy())
-    {
-        return 0U;
-    }
-    Delay_Ms(1);
-    return 1U;
-}
-
-/*********************************************************************
  * @fn      psram_set_wr_latency
  *
  * @brief   写 MR4 写延迟（200MHz 档）。
@@ -178,9 +154,20 @@ static uint8_t psram_hw_init(void)
     PSRAMInitTypeDef psram = {0};
     PSRAMTimingInitTypeDef timing = {0};
 
+    RCC_PB1PeriphClockCmd(RCC_PB1Periph_PWR, ENABLE);
+    PWR_VDD18Cmd(ENABLE);
     PWR_VDD18LevelConfig(PWR_VDD18_Level1);
     RCC_HBPeriphClockCmd(RCC_HBPeriph_PSRAM, ENABLE);
     PSRAMDeInit();
+    Delay_Ms(1);
+
+    printf("PSRAM SYS RCC=%08x CFGR0=%08x CFGR2=%08x HBPCENR=%08x HBRSTR=%08x PWR=%08x\r\n",
+           (unsigned)RCC->CTLR, (unsigned)RCC->CFGR0, (unsigned)RCC->CFGR2,
+           (unsigned)RCC->HBPCENR, (unsigned)RCC->HBRSTR, (unsigned)PWR->CTLR);
+    printf("PSRAM PRE ctlr=%08x tim=%08x lat=%08x cmd0=%08x cmd1=%08x\r\n",
+           (unsigned)PSRAM->CTLR, (unsigned)PSRAM->TIMING,
+           (unsigned)PSRAM->LATENCY, (unsigned)PSRAM->CMD0_CFG,
+           (unsigned)PSRAM->CMD1_CFG);
 
     timing.PSRAM_trc   = 0x14;
     timing.PSRAM_tcph  = 0x0C;
@@ -193,12 +180,8 @@ static uint8_t psram_hw_init(void)
 
     PSRAMInit(&psram);
     Delay_Ms(1);
-
-    if(!psram_global_reset())
-    {
-        printf("PSRAM RESET FAIL\r\n");
-        return 0U;
-    }
+    printf("PSRAM POST ctlr=%08x tim=%08x\r\n",
+           (unsigned)PSRAM->CTLR, (unsigned)PSRAM->TIMING);
 
     if(!psram_set_wr_latency())
     {
