@@ -33,5 +33,6 @@
 void KEY_Init(void);
 uint8_t KEY_ReadRaw(void);
 const char *KEY_Name(uint8_t index);
+uint8_t KEY_DeviceOfKey(uint8_t index);
 
 #endif /* __KEY_H */

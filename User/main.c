@@ -51,6 +51,7 @@
 #include "app_tasks.h"
 #include "ir_service.h"
 #include "led_service.h"
+#include "game_mole.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -60,9 +61,6 @@
 
 #define APP_TASK_STACK      3072U   /* words, 12KB */
 #define APP_TASK_PRIO       (tskIDLE_PRIORITY + 5)
-
-/* 按键索引 -> 屏幕设备索引（灯、风扇、窗帘、门锁、电视、扫地机、插座、马桶） */
-static const uint8_t dev_of_key[8] = { 0, 1, 2, 3, 7, 6, 5, 4 };
 
 static uint8_t dev_on[8];   /* 8 个设备的开关状态（按屏幕设备索引） */
 
@@ -179,7 +177,19 @@ static void app_task(void *arg)
                 }
             }
 
-            if(Menu_Active())
+            if(Mole_Active())
+            {
+                /* 打地鼠：8 个按键都是锤子，按下沿判定 */
+                for(i = 0; i < KEY_NUM; i++)
+                {
+                    if(((changed & (uint8_t)(1 << i)) != 0) &&
+                       ((stable & (uint8_t)(1 << i)) != 0))
+                    {
+                        Mole_KeyPress(i);
+                    }
+                }
+            }
+            else if(Menu_Active())
             {
                 /* 菜单：SW3 上，SW7 下，SW6 确定 */
                 if((changed & (1 << 1)) && (stable & (1 << 1)))
@@ -207,7 +217,7 @@ static void app_task(void *arg)
                 {
                     if(!tv_long_fired)
                     {
-                        uint8_t dev = dev_of_key[7];
+                        uint8_t dev = KEY_DeviceOfKey(7);
 
                         dev_on[dev] ^= 1;
                         LED_SetDevice(dev, dev_on[dev]);
@@ -233,7 +243,7 @@ static void app_task(void *arg)
                     }
 
                     {
-                        uint8_t dev = dev_of_key[i];
+                        uint8_t dev = KEY_DeviceOfKey(i);
 
                         dev_on[dev] ^= 1;
                         LED_SetDevice(dev, dev_on[dev]);
@@ -277,27 +287,39 @@ static void app_task(void *arg)
 
 
 
-        /* SW2 长按 800ms：进入菜单 / 保存退出 */
+        /* SW2 长按 800ms：退出游戏 / 进入菜单 / 保存退出 */
         if((stable & 0x01) && !sw2_long_fired &&
            ((uint32_t)(lv_tick_get() - sw2_press_ms) >= KEY_LONG_MS))
         {
             sw2_long_fired = 1;
 
-            if(Menu_Active())
+            if(Mole_Active())
+            {
+                Mole_Stop();
+                Menu_Exit();        /* 回到主界面（菜单本来就没激活） */
+                for(i = 0; i < 8; i++)
+                {
+                    LED_SetDevice(i, dev_on[i]);
+                }
+                LED_SetLevel(g_rgb_level);
+                printf("GAME EXIT\r\n");
+            }
+            else if(Menu_Active())
             {
                 Menu_Save();
                 Menu_Exit();
+                printf("MENU EXIT\r\n");
             }
             else
             {
                 UI_DashHideFeedback();
                 Menu_Enter();
+                printf("MENU ENTER\r\n");
             }
-            printf("MENU %s\r\n", Menu_Active() ? "ENTER" : "EXIT");
         }
 
         /* 主界面长按 SW6（电视键）800ms：发送已保存的红外码 */
-        if(!Menu_Active() && (stable & (1 << 7)) && !tv_long_fired &&
+        if(!Mole_Active() && !Menu_Active() && (stable & (1 << 7)) && !tv_long_fired &&
            ((uint32_t)(lv_tick_get() - tv_press_ms) >= KEY_LONG_MS))
         {
             tv_long_fired = 1;
@@ -315,8 +337,9 @@ static void app_task(void *arg)
             }
         }
 
-        /* 设置菜单/系统信息页的 UI 定时刷新（红外在 ir_task 里） */
+        /* 设置菜单/系统信息页/打地鼠的定时刷新（红外在 ir_task 里） */
         Menu_Tick();
+        Mole_Tick();
 
         if((uint32_t)(lv_tick_get() - last_hb_ms) >= 5000U)
         {
@@ -416,7 +439,15 @@ int main(void)
     UI_DashInit();
     IR_ServiceInit();   /* 先读回红外学习码，Menu_Init 才能显示 */
     Menu_Init();        /* 创建设置菜单，并记录主界面供退出返回 */
+    Mole_Init();        /* 读回打地鼠最高分 */
     LED_SetLevel(g_rgb_level);  /* 用 BKP 里的亮度初始化灯 */
+    {
+        lv_mem_monitor_t mon;
+
+        lv_mem_monitor(&mon);
+        printf("LVGL MEM free=%u frag=%u%%\r\n",
+               (unsigned)mon.free_size, (unsigned)mon.frag_pct);
+    }
     printf("UI OK, heap free %u bytes\r\n", (unsigned)xPortGetFreeHeapSize());
 
     for(i = 0; i < 8; i++)

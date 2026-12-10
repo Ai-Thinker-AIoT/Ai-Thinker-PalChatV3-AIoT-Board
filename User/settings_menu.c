@@ -28,6 +28,7 @@
 #include "buzzer.h"
 #include "sys_info.h"
 #include "fw_ver.h"
+#include "game_mole.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "debug.h"
@@ -42,7 +43,7 @@
 extern const lv_font_t ui_font_menu;
 extern const lv_font_t cn_font_16;
 
-#define MENU_ITEMS 7
+#define MENU_ITEMS 8
 #define MENU_ROWS  5
 
 uint8_t g_rgb_level = 8;
@@ -95,7 +96,7 @@ static const char *const ac_fan_names[4]  = { "自动", "低", "中", "高" };
 
 static const char *const menu_names[MENU_ITEMS] =
 {
-    "红外学习", "红外码库", "RGB亮度", "屏幕亮度", "时间调整", "日期调整", "系统信息"
+    "红外学习", "红外码库", "RGB亮度", "屏幕亮度", "时间调整", "日期调整", "系统信息", "打地鼠"
 };
 
 static const int32_t row_y[5] = { 40, 78, 116, 154, 192 };
@@ -541,7 +542,7 @@ static void menu_update(void)
     {
         item = (uint8_t)(top + i);
 
-        set_list_fonts(i, (item == 1) || (item == 6));
+        set_list_fonts(i, (item == 1) || (item == 6) || (item == 7));
         lv_label_set_text(row_label[i], menu_names[item]);
 
         menu_row_style(i, item == sel);
@@ -649,6 +650,10 @@ static void menu_update(void)
 
             case 6:
                 lv_label_set_text(val_label[i], "查看");
+                break;
+
+            case 7:
+                lv_label_set_text(val_label[i], "开始");
                 break;
         }
     }
@@ -1171,11 +1176,17 @@ void Menu_Confirm(void)
             edit_field = 0;
             level = 5;
         }
-        else
+        else if(sel == 6)
         {
             info_page = 0;
             info_last_ms = lv_tick_get();
             level = 10;
+        }
+        else
+        {
+            Menu_Exit();
+            Mole_Start();
+            return;     /* 游戏界面已接管，菜单对象不再刷新 */
         }
     }
     else if(level == 6)

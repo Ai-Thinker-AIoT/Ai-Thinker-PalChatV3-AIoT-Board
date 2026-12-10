@@ -43,6 +43,12 @@ static const char *key_names[KEY_NUM] =
     "SW2", "SW3", "SW4", "SW5", "SW9", "SW8", "SW7", "SW6"
 };
 
+/* 按键索引 -> 屏幕设备索引：灯、风扇、窗帘、门锁、电视、扫地机、插座、马桶 */
+static const uint8_t key_dev_map[KEY_NUM] =
+{
+    0, 1, 2, 3, 7, 6, 5, 4
+};
+
 /*********************************************************************
  * @fn      KEY_Init
  *
@@ -105,4 +111,22 @@ const char *KEY_Name(uint8_t index)
         return "?";
     }
     return key_names[index];
+}
+
+/*********************************************************************
+ * @fn      KEY_DeviceOfKey
+ *
+ * @brief   按键索引映射到屏幕设备索引（与主界面图标、WS2812 一致）。
+ *
+ * @param   index - 0..KEY_NUM-1
+ *
+ * @return  屏幕设备索引 0..7，参数越界时返回 0
+ */
+uint8_t KEY_DeviceOfKey(uint8_t index)
+{
+    if(index >= KEY_NUM)
+    {
+        return 0;
+    }
+    return key_dev_map[index];
 }
