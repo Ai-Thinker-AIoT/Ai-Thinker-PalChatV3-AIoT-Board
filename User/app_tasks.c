@@ -1,13 +1,3 @@
-/**
- * @file app_tasks.c
- * @brief 应用任务与 UI 事件队列（蜂鸣器/按键/SHT30/维护任务）。
- * @author xemowo (xemowo@qq.com)
- * @version 0.1.1
- * @date 2026-12-10
- *
- * @copyright Copyright (c) 2026
- */
-
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : app_tasks.c
 * Description        : Beeper / SHT30 / housekeeping tasks and the UI event queue.
@@ -222,8 +212,7 @@ static void house_task(void *arg)
                     dt.minute,
                     (int32_t)dt.weekday |
                     ((int32_t)dt.month << 8) |
-                    ((int32_t)dt.day << 16) |
-                    ((int32_t)dt.second << 24));
+                    ((int32_t)dt.day << 16));
 
             SysInfo_UpdateCache();
         }
