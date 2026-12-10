@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打地鼠 · 240×284 屏幕预览</title>
+<style>
+:root{
+  --scale:2;
+  --pad:18px;
+  --bg:#000;
+  --card:#11161d;
+  --line:#2a3644;
+  --text:#f2f5f8;
+  --muted:#8a97a6;
+  --accent:#86efac;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  padding:28px 24px 36px;
+  background:
+    radial-gradient(circle at 50% 8%, #17212c 0, #070a0e 52%, #040608 100%);
+  color:var(--text);
+  font-family:"MiSans","HarmonyOS Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.page{
+  width:min(100%, 1000px);
+  margin:0 auto;
+}
+.page-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:22px;
+}
+.page-head h1{
+  margin:0;
+  font-size:22px;
+  line-height:1.25;
+  font-weight:700;
+  letter-spacing:.4px;
+}
+.page-head h1 .dot{
+  display:inline-block;
+  width:8px;height:8px;
+  margin-right:9px;
+  border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 14px rgba(134,239,172,.8);
+  vertical-align:4px;
+}
+.page-head p{
+  margin:5px 0 0 17px;
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:.4px;
+}
+.badge{
+  flex:none;
+  border:1px solid #2a3644;
+  border-radius:999px;
+  padding:7px 12px;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:.4px;
+  background:rgba(13,17,23,.66);
+}
+.layout{
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  gap:34px;
+  flex-wrap:wrap;
+}
+.stage{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+.device-frame{
+  position:relative;
+  width:calc(240px * var(--scale) + var(--pad) * 2);
+  height:calc(284px * var(--scale) + var(--pad) * 2);
+  border-radius:30px;
+  background:linear-gradient(160deg,#1a2430 0%,#0a0e14 48%,#06090d 100%);
+  border:1px solid #2a3644;
+  box-shadow:0 30px 80px rgba(0,0,0,.68), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.screen{
+  position:absolute;
+  left:var(--pad);
+  top:var(--pad);
+  width:240px;
+  height:284px;
+  transform:scale(var(--scale));
+  transform-origin:top left;
+  background:var(--bg);
+  overflow:hidden;
+  border-radius:2px;
+}
+.screen-note{
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:.6px;
+}
+/* ---------- 以下坐标与 LVGL 固件一一对应 ---------- */
+.mole-title{
+  position:absolute;
+  left:0;
+  top:6px;
+  width:240px;
+  text-align:center;
+  font-size:16px;
+  line-height:19px;
+  font-weight:600;
+  color:var(--text);
+  white-space:nowrap;
+}
+.card{
+  position:absolute;
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:14px;
+}
+.score-card{
+  left:10px;
+  top:34px;
+  width:220px;
+  height:86px;
+}
+.card-label{
+  position:absolute;
+  left:12px;
+  top:8px;
+  width:80px;
+  font-size:16px;
+  line-height:19px;
+  font-weight:600;
+  color:var(--muted);
+}
+.score{
+  position:absolute;
+  left:0;
+  top:32px;
+  width:220px;
+  text-align:center;
+  font-size:24px;
+  line-height:30px;
+  font-weight:600;
+  color:var(--accent);
+  font-variant-numeric:tabular-nums;
+  transition:transform .08s ease, color .08s ease;
+}
+.score.bump{
+  transform:scale(1.08);
+  color:#c9ffda;
+}
+.info-card{
+  left:10px;
+  top:130px;
+  width:220px;
+  height:78px;
+}
+.k,
+.v{
+  position:absolute;
+  font-size:16px;
+  line-height:19px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.k{
+  left:12px;
+  width:70px;
+  color:var(--muted);
+}
+.v{
+  left:120px;
+  width:88px;
+  text-align:right;
+  color:var(--text);
+}
+.k-time,.v-time{top:6px}
+.k-combo,.v-combo{top:28px}
+.k-best,.v-best{top:50px}
+.hint{
+  position:absolute;
+  left:0;
+  top:218px;
+  width:240px;
+  text-align:center;
+  font-size:16px;
+  line-height:19px;
+  font-weight:600;
+  color:var(--muted);
+  white-space:normal;
+}
+/* ---------- 右侧控制面板 ---------- */
+.panel{
+  width:300px;
+  border:1px solid #2a3644;
+  border-radius:18px;
+  background:rgba(13,17,23,.78);
+  padding:20px;
+  box-shadow:0 18px 50px rgba(0,0,0,.32);
+}
+.panel h2{
+  margin:0 0 4px;
+  font-size:14px;
+  letter-spacing:.6px;
+  font-weight:700;
+}
+.panel .sub{
+  margin:0 0 15px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+.buttons{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-bottom:18px;
+}
+button{
+  appearance:none;
+  border:1px solid #344255;
+  border-radius:10px;
+  background:#151c25;
+  color:var(--text);
+  font-family:inherit;
+  font-size:12px;
+  font-weight:600;
+  line-height:1;
+  padding:12px 8px;
+  cursor:pointer;
+  transition:background .15s, border-color .15s, transform .08s;
+}
+button:hover{
+  background:#1b2531;
+  border-color:#4a5b72;
+}
+button:active{transform:translateY(1px)}
+button.primary{
+  background:rgba(134,239,172,.12);
+  border-color:rgba(134,239,172,.58);
+  color:#c9ffda;
+}
+button.primary:hover{background:rgba(134,239,172,.2)}
+.panel h3{
+  margin:0 0 8px;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+}
+.rules{
+  margin:0;
+  padding:0;
+  list-style:none;
+  color:#b7c2cf;
+  font-size:11.5px;
+  line-height:1.78;
+}
+.rules li{
+  position:relative;
+  padding-left:12px;
+}
+.rules li::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:.74em;
+  width:4px;height:4px;
+  border-radius:50%;
+  background:#4d5d72;
+}
+.rules b{color:var(--text);font-weight:600}
+.led-note{
+  margin-top:18px;
+  padding-top:15px;
+  border-top:1px solid #202936;
+}
+.led-row{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px 6px;
+  margin-top:2px;
+}
+.led{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  color:var(--muted);
+  font-size:9.5px;
+  white-space:nowrap;
+}
+.led i{
+  flex:none;
+  width:9px;height:9px;
+  border-radius:50%;
+  background:var(--c);
+  box-shadow:0 0 7px color-mix(in srgb, var(--c) 72%, transparent);
+}
+.led em{
+  font-style:normal;
+  color:#687789;
+}
+@media (max-width:760px){
+  :root{--scale:1.55}
+  body{padding:20px 14px 28px}
+  .page-head{align-items:flex-start;flex-direction:column;gap:10px}
+  .page-head p{margin-left:17px}
+  .panel{width:min(100%, 480px)}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1><span class="dot"></span>打地鼠 · 屏幕内容确认</h1>
+      <p>CH32V467RET / ST7789 240×284 · 与固件 LVGL 布局 1:1 对应（2× 放大）</p>
+    </div>
+    <span class="badge">8 RGB = 地鼠 · 8 键 = 锤子</span>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <div class="device-frame">
+        <div class="screen" id="screen">
+          <div class="mole-title" id="title">打地鼠</div>
+
+          <div class="card score-card">
+            <div class="card-label">得分</div>
+            <div class="score" id="score">0</div>
+          </div>
+
+          <div class="card info-card">
+            <span class="k k-time">时间</span>
+            <span class="v v-time" id="time">30s</span>
+            <span class="k k-combo">连击</span>
+            <span class="v v-combo" id="combo">x0</span>
+            <span class="k k-best">最高</span>
+            <span class="v v-best" id="best">0</span>
+          </div>
+
+          <div class="hint" id="hint">按亮的灯对应按钮<br>长按SW2退出</div>
+        </div>
+      </div>
+      <div class="screen-note">屏幕只显示得分 / 时间 / 连击 / 最高分</div>
+    </section>
+
+    <aside class="panel">
+      <h2>状态预览</h2>
+      <p class="sub">点击按钮切换屏幕内容，确认字号、位置和文案。</p>
+
+      <div class="buttons">
+        <button class="primary" id="btn-start">开局 / 30s</button>
+        <button id="btn-hit">命中一次</button>
+        <button id="btn-over">时间到</button>
+        <button id="btn-reset">重置</button>
+      </div>
+
+      <h3>游戏规则</h3>
+      <ul class="rules">
+        <li>屏幕不画地鼠，<b>板载 8 颗 RGB 只亮 1 颗</b>，那颗就是地鼠。</li>
+        <li>按亮灯旁边对应的按键当锤子，命中得 <b>10 + 连击×2</b> 分。</li>
+        <li>敲错或地鼠缩回去，<b>连击清零</b>，蜂鸣器低音提示。</li>
+        <li>30 秒结束显示“时间到”；按任意键再来一局，<b>长按 SW2 退出</b>。</li>
+        <li>最高分保存在 BKP，掉电（有 VBAT）不丢。</li>
+      </ul>
+
+      <div class="led-note">
+        <h3>实物灯位（LED1 → LED8）</h3>
+        <div class="led-row">
+          <span class="led"><i style="--c:#ff1744"></i>灯 <em>SW2</em></span>
+          <span class="led"><i style="--c:#ff9100"></i>风扇 <em>SW3</em></span>
+          <span class="led"><i style="--c:#ffea00"></i>窗帘 <em>SW4</em></span>
+          <span class="led"><i style="--c:#00e676"></i>门锁 <em>SW5</em></span>
+          <span class="led"><i style="--c:#ffffff"></i>马桶 <em>SW9</em></span>
+          <span class="led"><i style="--c:#ff2d95"></i>插座 <em>SW8</em></span>
+          <span class="led"><i style="--c:#d500f9"></i>扫地机 <em>SW7</em></span>
+          <span class="led"><i style="--c:#00b0ff"></i>电视 <em>SW6</em></span>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  var state = {
+    score: 0,
+    combo: 0,
+    best: 0,
+    time: 30,
+    over: false
+  };
+
+  var titleEl = document.getElementById('title');
+  var scoreEl = document.getElementById('score');
+  var timeEl = document.getElementById('time');
+  var comboEl = document.getElementById('combo');
+  var bestEl = document.getElementById('best');
+  var hintEl = document.getElementById('hint');
+
+  function render(animateScore) {
+    titleEl.textContent = state.over ? '时间到' : '打地鼠';
+    scoreEl.textContent = String(state.score);
+    timeEl.textContent = state.time + 's';
+    comboEl.textContent = 'x' + state.combo;
+    bestEl.textContent = String(state.best);
+    hintEl.innerHTML = state.over
+      ? '按任意键再来一局<br>长按SW2退出'
+      : '按亮的灯对应按钮<br>长按SW2退出';
+
+    if (animateScore) {
+      scoreEl.classList.remove('bump');
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add('bump');
+      window.setTimeout(function () {
+        scoreEl.classList.remove('bump');
+      }, 110);
+    }
+  }
+
+  function startRound() {
+    state.score = 0;
+    state.combo = 0;
+    state.time = 30;
+    state.over = false;
+    render(false);
+  }
+
+  function hit() {
+    if (state.over) {
+      startRound();
+      return;
+    }
+
+    state.score += 10 + state.combo * 2;
+    state.combo += 1;
+    state.best = Math.max(state.best, state.score);
+    state.time = Math.max(0, state.time - 2);
+
+    if (state.time === 0) {
+      state.over = true;
+    }
+
+    render(true);
+  }
+
+  function gameOver() {
+    if (state.score === 0 && state.combo === 0) {
+      /* 没有命中过时给一组示例分数，方便确认结算排版 */
+      state.score = 86;
+      state.combo = 5;
+      state.best = Math.max(state.best, state.score);
+    }
+    state.time = 0;
+    state.over = true;
+    render(false);
+  }
+
+  document.getElementById('btn-start').addEventListener('click', startRound);
+  document.getElementById('btn-hit').addEventListener('click', hit);
+  document.getElementById('btn-over').addEventListener('click', gameOver);
+  document.getElementById('btn-reset').addEventListener('click', function () {
+    state.score = 0;
+    state.combo = 0;
+    state.best = 0;
+    state.time = 30;
+    state.over = false;
+    render(false);
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>
