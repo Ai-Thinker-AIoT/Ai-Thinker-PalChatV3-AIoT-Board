@@ -13,7 +13,19 @@
 /* Bare metal, built-in memory pool */
 #define LV_USE_OS               LV_OS_NONE
 #define LV_USE_STDLIB_MALLOC    LV_STDLIB_BUILTIN
+
+/*
+ * 1 = LVGL 对象池放在内置 4MB PSRAM（0x80000000），需在 lv_init() 前完成
+ *     PSRAM_InitAndTest()；0 = 退回内部 SRAM 48KB 池。
+ */
+#define PSRAM_LVGL_POOL_ENABLE  1
+#if PSRAM_LVGL_POOL_ENABLE
+#define LV_MEM_ADR              0x80000000U
+#define LV_MEM_SIZE             (512U * 1024U)
+#else
+#define LV_MEM_ADR              0U
 #define LV_MEM_SIZE             (48U * 1024U)
+#endif
 
 /* Refresh period: 10 ms target */
 #define LV_DEF_REFR_PERIOD      10

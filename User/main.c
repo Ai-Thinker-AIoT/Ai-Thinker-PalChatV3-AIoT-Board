@@ -52,6 +52,7 @@
 #include "ir_service.h"
 #include "led_service.h"
 #include "game_mole.h"
+#include "psram_pool.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -405,6 +406,18 @@ int main(void)
     printf("V3 dashboard, FW %s\r\n", FW_VER);
     printf("FreeRTOS %s, heap %u bytes\r\n", tskKERNEL_VERSION_NUMBER, (unsigned)configTOTAL_HEAP_SIZE);
     printf("LCD 240x284 SPI2 %dMHz, SHT30 PB6/PB7, HXD PA2/PA3\r\n", LCD_SPI_CLOCK_MHZ);
+
+    if(!PSRAM_InitAndTest())
+    {
+#if PSRAM_LVGL_POOL_ENABLE
+        printf("PSRAM REQUIRED FOR LVGL, HALT\r\n");
+        while(1)
+        {
+        }
+#else
+        printf("PSRAM FAIL, using internal LVGL pool\r\n");
+#endif
+    }
 
     ch_mode_init();
     BUZZ_Init();
