@@ -396,19 +396,18 @@ int main(void)
     Delay_Init();
     USART_Printf_Init(115200);
 
-    /* PSRAM 尽早初始化：放在 ADC/其他外设之前，避免共享电源/时钟被改 */
     printf("\r\n\r\n=== V3 BOOT ===\r\n");
+
+#if PSRAM_LVGL_POOL_ENABLE
+    /* PSRAM 池需要 467 芯片；当前板上 U8 是 407，先跳过。 */
     if(!PSRAM_InitAndTest())
     {
-#if PSRAM_LVGL_POOL_ENABLE
         printf("PSRAM REQUIRED FOR LVGL, HALT\r\n");
         while(1)
         {
         }
-#else
-        printf("PSRAM FAIL, using internal LVGL pool\r\n");
-#endif
     }
+#endif
 
     SysInfo_Init();     /* 先捕获复位原因，再初始化 ADC */
 
