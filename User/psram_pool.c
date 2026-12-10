@@ -143,6 +143,24 @@ static uint8_t psram_set_rd_latency(void)
 }
 
 /*********************************************************************
+ * @fn      psram_enable_usbhs_pll
+ *
+ * @brief   打开 USBHS PLL，排查 PSRAM 时钟上游是否未启动。
+ */
+static void psram_enable_usbhs_pll(void)
+{
+    uint32_t timeout = 2000000U;
+
+    RCC->CFGR2 &= ~(RCC_USBHSPLLSRC | RCC_USBHSPLLCLK);
+    RCC->CFGR2 |= (RCC_USBHSPLLSRC_HSE | RCC_USBHSPLLCLK_25M);
+    RCC->CTLR |= RCC_USBHSPLLON;
+
+    while(((RCC->CTLR & RCC_USBHSPLLRDY) == 0U) && (--timeout != 0U))
+    {
+    }
+}
+
+/*********************************************************************
  * @fn      psram_hw_init
  *
  * @brief   按 WCH EVT 4MB/200MHz 参数初始化 PSRAM 控制器。
@@ -157,9 +175,27 @@ static uint8_t psram_hw_init(void)
     RCC_PB1PeriphClockCmd(RCC_PB1Periph_PWR, ENABLE);
     PWR_VDD18Cmd(ENABLE);
     PWR_VDD18LevelConfig(PWR_VDD18_Level1);
+    Delay_Ms(2);
+
     RCC_HBPeriphClockCmd(RCC_HBPeriph_PSRAM, ENABLE);
+    printf("PSRAM CLK1 HBPCENR=%08x\r\n", (unsigned)RCC->HBPCENR);
+    RCC->HBPCENR |= (1U << 4);
+    printf("PSRAM CLK2 HBPCENR=%08x\r\n", (unsigned)RCC->HBPCENR);
+
+    if((RCC->HBPCENR & (1U << 4)) == 0U)
+    {
+        /* PSRAM 时钟门控没置上：试一下 USBHS PLL（PSRAM 时钟树的上游） */
+        psram_enable_usbhs_pll();
+        RCC->HBPCENR |= (1U << 4);
+        printf("PSRAM CLK3 CTLR=%08x HBPCENR=%08x\r\n",
+               (unsigned)RCC->CTLR, (unsigned)RCC->HBPCENR);
+    }
+
     PSRAMDeInit();
+    RCC_HBPeriphClockCmd(RCC_HBPeriph_PSRAM, ENABLE);
+    RCC->HBPCENR |= (1U << 4);
     Delay_Ms(1);
+    printf("PSRAM CLK4 HBPCENR=%08x\r\n", (unsigned)RCC->HBPCENR);
 
     printf("PSRAM SYS RCC=%08x CFGR0=%08x CFGR2=%08x HBPCENR=%08x HBRSTR=%08x PWR=%08x\r\n",
            (unsigned)RCC->CTLR, (unsigned)RCC->CFGR0, (unsigned)RCC->CFGR2,
@@ -168,6 +204,18 @@ static uint8_t psram_hw_init(void)
            (unsigned)PSRAM->CTLR, (unsigned)PSRAM->TIMING,
            (unsigned)PSRAM->LATENCY, (unsigned)PSRAM->CMD0_CFG,
            (unsigned)PSRAM->CMD1_CFG);
+
+    if((PSRAM->CTLR & 0xFFFF0000U) == 0xA0200000U)
+    {
+        printf("PSRAM BLOCK DEAD, enable USBHS PLL\r\n");
+        psram_enable_usbhs_pll();
+        RCC_HBPeriphClockCmd(RCC_HBPeriph_PSRAM, ENABLE);
+        RCC->HBPCENR |= (1U << 4);
+        Delay_Ms(1);
+        printf("PSRAM PROBE1 RCC=%08x HBPCENR=%08x ctlr=%08x tim=%08x\r\n",
+               (unsigned)RCC->CTLR, (unsigned)RCC->HBPCENR,
+               (unsigned)PSRAM->CTLR, (unsigned)PSRAM->TIMING);
+    }
 
     timing.PSRAM_trc   = 0x14;
     timing.PSRAM_tcph  = 0x0C;
