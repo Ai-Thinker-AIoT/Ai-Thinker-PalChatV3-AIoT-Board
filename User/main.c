@@ -203,32 +203,27 @@ static void app_task(void *arg)
                 {
                     Menu_Down();
                 }
-                if((changed & (1 << 7)) && !(stable & (1 << 7)))
+                if((changed & (1 << 7)) && (stable & (1 << 7)))
                 {
                     Menu_Confirm();
                 }
             }
             else
             {
-                /* SW6（电视键，key 7）：按下只计时；短按松开才切换，长按发红外 */
+                /* SW6（电视键，key 7）：按下沿立即切换；继续长按 800ms 额外发红外 */
                 if((changed & (1 << 7)) && (stable & (1 << 7)))
                 {
+                    uint8_t dev = KEY_DeviceOfKey(7);
+
                     tv_press_ms = lv_tick_get();
                     tv_long_fired = 0;
-                }
-                if((changed & (1 << 7)) && !(stable & (1 << 7)))
-                {
-                    if(!tv_long_fired)
-                    {
-                        uint8_t dev = KEY_DeviceOfKey(7);
 
-                        dev_on[dev] ^= 1;
-                        LED_SetDevice(dev, dev_on[dev]);
-                        UI_DashSetDevice(dev, dev_on[dev]);
-                        UI_DashShowFeedback(dev, dev_on[dev]);
-                        Beep_Request(2700, 40);
-                        printf("%s %s\r\n", KEY_Name(7), dev_on[dev] ? "ON" : "OFF");
-                    }
+                    dev_on[dev] ^= 1;
+                    LED_SetDevice(dev, dev_on[dev]);
+                    UI_DashSetDevice(dev, dev_on[dev]);
+                    UI_DashShowFeedback(dev, dev_on[dev]);
+                    Beep_Request(2700, 40);
+                    printf("%s %s\r\n", KEY_Name(7), dev_on[dev] ? "ON" : "OFF");
                 }
 
                 /* 主界面其他键：按下沿切换对应设备/灯 */
