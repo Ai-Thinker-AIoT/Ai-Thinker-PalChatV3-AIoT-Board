@@ -396,17 +396,8 @@ int main(void)
     Delay_Init();
     USART_Printf_Init(115200);
 
-    SysInfo_Init();     /* 先捕获复位原因，再初始化 ADC */
-
+    /* PSRAM 尽早初始化：放在 ADC/其他外设之前，避免共享电源/时钟被改 */
     printf("\r\n\r\n=== V3 BOOT ===\r\n");
-    printf("RESET:%s VDD:%umV DIE:%dC\r\n",
-           SysInfo_ResetCause(), (unsigned)SysInfo_VddMv(), (int)SysInfo_DieTempC());
-    printf("SystemClk:%d\r\n", SystemCoreClock);
-    printf("ChipID:%08x\r\n", DBGMCU_GetCHIPID());
-    printf("V3 dashboard, FW %s\r\n", FW_VER);
-    printf("FreeRTOS %s, heap %u bytes\r\n", tskKERNEL_VERSION_NUMBER, (unsigned)configTOTAL_HEAP_SIZE);
-    printf("LCD 240x284 SPI2 %dMHz, SHT30 PB6/PB7, HXD PA2/PA3\r\n", LCD_SPI_CLOCK_MHZ);
-
     if(!PSRAM_InitAndTest())
     {
 #if PSRAM_LVGL_POOL_ENABLE
@@ -418,6 +409,16 @@ int main(void)
         printf("PSRAM FAIL, using internal LVGL pool\r\n");
 #endif
     }
+
+    SysInfo_Init();     /* 先捕获复位原因，再初始化 ADC */
+
+    printf("RESET:%s VDD:%umV DIE:%dC\r\n",
+           SysInfo_ResetCause(), (unsigned)SysInfo_VddMv(), (int)SysInfo_DieTempC());
+    printf("SystemClk:%d\r\n", SystemCoreClock);
+    printf("ChipID:%08x\r\n", DBGMCU_GetCHIPID());
+    printf("V3 dashboard, FW %s\r\n", FW_VER);
+    printf("FreeRTOS %s, heap %u bytes\r\n", tskKERNEL_VERSION_NUMBER, (unsigned)configTOTAL_HEAP_SIZE);
+    printf("LCD 240x284 SPI2 %dMHz, SHT30 PB6/PB7, HXD PA2/PA3\r\n", LCD_SPI_CLOCK_MHZ);
 
     ch_mode_init();
     BUZZ_Init();

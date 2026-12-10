@@ -182,6 +182,11 @@ static uint8_t psram_hw_init(void)
     RCC->HBPCENR |= (1U << 4);
     printf("PSRAM CLK2 HBPCENR=%08x\r\n", (unsigned)RCC->HBPCENR);
 
+    /* 对照测试：HBPCENR 其它位能不能写（DMA1 bit0） */
+    RCC->HBPCENR |= (1U << 0);
+    printf("PSRAM HBPCENR TEST bit0=%08x\r\n", (unsigned)RCC->HBPCENR);
+    RCC->HBPCENR &= ~(1U << 0);
+
     if((RCC->HBPCENR & (1U << 4)) == 0U)
     {
         /* PSRAM 时钟门控没置上：试一下 USBHS PLL（PSRAM 时钟树的上游） */
