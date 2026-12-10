@@ -10,7 +10,7 @@
 
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : lcd_st7789.c
-* Description        : ST7789 SPI LCD driver for CH32V467RET.
+* Description        : ST7789 SPI LCD driver for CH32V407RET.
 *
 * SPI2 主机模式，Mode 0，8bit，MSB first。
 * PCLK1 = 200MHz，16 分频 -> SCK = 12.5MHz。

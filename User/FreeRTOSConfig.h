@@ -1,6 +1,6 @@
 /**
  * @file FreeRTOSConfig.h
- * @brief FreeRTOS 配置（CH32V467RET）。
+ * @brief FreeRTOS 配置（CH32V407RET）。
  * @author xemowo (xemowo@qq.com)
  * @version 0.1.1
  * @date 2026-12-10

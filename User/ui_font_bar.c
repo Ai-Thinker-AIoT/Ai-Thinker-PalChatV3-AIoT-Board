@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Size: 10 px
  * Bpp: 4
- * Opts: --font /mnt/c/Users/lq950/AppData/Local/Microsoft/Windows/Fonts/MiSans-Semibold.ttf --size 10 --bpp 4 --no-compress --range 0x20-0x7E --symbols 红外码未学习已学习 --format lvgl --lv-include lvgl.h --lv-font-name ui_font_bar -o /mnt/c/Users/lq950/mounriver-studio-projects/CH32V467RET/User/ui_font_bar.c
+ * Opts: --font /mnt/c/Users/lq950/AppData/Local/Microsoft/Windows/Fonts/MiSans-Semibold.ttf --size 10 --bpp 4 --no-compress --range 0x20-0x7E --symbols 红外码未学习已学习 --format lvgl --lv-include lvgl.h --lv-font-name ui_font_bar -o /mnt/c/Users/lq950/mounriver-studio-projects/CH32V407RET/User/ui_font_bar.c
  ******************************************************************************/
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE

@@ -10,7 +10,7 @@
 
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : lcd_st7789.h
-* Description        : ST7789 SPI LCD driver for CH32V467RET.
+* Description        : ST7789 SPI LCD driver for CH32V407RET.
 *
 * 接线（取自嘉立创EDA "AiPi-PalChatV3-Iot扩展板 / 屏幕" 页网表）：
 *   SCL  -> PB13 (SPI2_SCK)

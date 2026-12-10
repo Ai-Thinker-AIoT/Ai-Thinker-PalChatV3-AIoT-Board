@@ -1,6 +1,6 @@
 /**
  * @file lv_conf.h
- * Minimal LVGL 9.4 configuration for CH32V467RET (ST7789 SPI, no OS).
+ * Minimal LVGL 9.4 configuration for CH32V407RET (ST7789 SPI, no OS).
  */
 #ifndef LV_CONF_H
 #define LV_CONF_H

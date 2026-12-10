@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Size: 24 px
  * Bpp: 4
- * Opts: --font /mnt/c/Users/lq950/AppData/Local/Microsoft/Windows/Fonts/MiSans-Semibold.ttf --size 24 --bpp 4 --no-compress --symbols 0123456789:  --format lvgl --lv-include lvgl.h --lv-font-name ui_font_24 -o /mnt/c/Users/lq950/mounriver-studio-projects/CH32V467RET/User/ui_font_24.c
+ * Opts: --font /mnt/c/Users/lq950/AppData/Local/Microsoft/Windows/Fonts/MiSans-Semibold.ttf --size 24 --bpp 4 --no-compress --symbols 0123456789:  --format lvgl --lv-include lvgl.h --lv-font-name ui_font_24 -o /mnt/c/Users/lq950/mounriver-studio-projects/CH32V407RET/User/ui_font_24.c
  ******************************************************************************/
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE

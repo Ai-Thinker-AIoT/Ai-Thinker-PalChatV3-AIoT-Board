@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Size: 16 px
  * Bpp: 4
- * Opts: --font /mnt/c/Users/lq950/AppData/Local/Microsoft/Windows/Fonts/MiSans-Semibold.ttf --size 16 --bpp 4 --no-compress --range 0x20-0x7E --symbols 设置红外学习亮度屏幕调整完成超时请对准遥控器返回保存退出未上下确定当前的码中间日期年月分周一二三四五六日 --format lvgl --lv-include lvgl.h --lv-font-name ui_font_menu -o /mnt/c/Users/lq950/mounriver-studio-projects/CH32V467RET/User/ui_font_menu.c
+ * Opts: --font /mnt/c/Users/lq950/AppData/Local/Microsoft/Windows/Fonts/MiSans-Semibold.ttf --size 16 --bpp 4 --no-compress --range 0x20-0x7E --symbols 设置红外学习亮度屏幕调整完成超时请对准遥控器返回保存退出未上下确定当前的码中间日期年月分周一二三四五六日 --format lvgl --lv-include lvgl.h --lv-font-name ui_font_menu -o /mnt/c/Users/lq950/mounriver-studio-projects/CH32V407RET/User/ui_font_menu.c
  ******************************************************************************/
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE

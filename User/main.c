@@ -13,7 +13,7 @@
 * Author             : WCH
 * Version            : V1.0.0
 * Date               : 2025/06/06
-* Description        : V3 extension board UI on ST7789 240x284 LCD for CH32V467RET.
+* Description        : V3 extension board UI on ST7789 240x284 LCD for CH32V407RET.
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
 * Attention: This software (modified or not) and binary are used for

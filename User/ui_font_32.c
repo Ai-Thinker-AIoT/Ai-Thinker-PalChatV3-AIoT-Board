@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Size: 32 px
  * Bpp: 4
- * Opts: --font /mnt/c/Users/lq950/AppData/Local/Microsoft/Windows/Fonts/MiSans-Semibold.ttf --size 32 --bpp 4 --no-compress --symbols 灯风扇窗帘门锁马桶插座扫地机电视·开关 --format lvgl --lv-include lvgl.h --lv-font-name ui_font_32 -o /mnt/c/Users/lq950/mounriver-studio-projects/CH32V467RET/User/ui_font_32.c
+ * Opts: --font /mnt/c/Users/lq950/AppData/Local/Microsoft/Windows/Fonts/MiSans-Semibold.ttf --size 32 --bpp 4 --no-compress --symbols 灯风扇窗帘门锁马桶插座扫地机电视·开关 --format lvgl --lv-include lvgl.h --lv-font-name ui_font_32 -o /mnt/c/Users/lq950/mounriver-studio-projects/CH32V407RET/User/ui_font_32.c
  ******************************************************************************/
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE
