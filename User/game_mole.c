@@ -309,7 +309,7 @@ static void mole_gain_exec(void *var, int32_t v)
 {
     lv_obj_t *l = (lv_obj_t *)var;
 
-    lv_obj_set_y(l, 48 - (v * 18) / 100);
+    lv_obj_set_y(l, 54 - (v * 18) / 100);
     lv_obj_set_style_opa(l, (lv_opa_t)(255 - (v * 255) / 100), 0);
 }
 
@@ -338,7 +338,7 @@ static void mole_float_gain(uint32_t gain)
 
     lv_snprintf(buf, sizeof(buf), "+%u", (unsigned)gain);
     l = mole_label_auto(mole_scr, buf, &cn_font_16, COL_ACCENT_HI);
-    lv_obj_set_pos(l, (int32_t)(88U + (mole_rand() % 20U)), 48);
+    lv_obj_set_pos(l, (int32_t)(88U + (mole_rand() % 20U)), 54);
 
     lv_anim_init(&a);
     lv_anim_set_var(&a, l);
@@ -361,7 +361,7 @@ static void mole_set_mascot_over(uint8_t over)
     if(over)
     {
         lv_anim_delete(mole_mascot, mole_anim_y);
-        lv_obj_set_y(mole_mascot, 10);
+        lv_obj_set_y(mole_mascot, 16);
         lv_obj_add_flag(mole_eye_l, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(mole_eye_r, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(mole_eye_x_l, LV_OBJ_FLAG_HIDDEN);
@@ -379,7 +379,7 @@ static void mole_set_mascot_over(uint8_t over)
         lv_anim_delete(mole_mascot, mole_anim_y);
         lv_anim_init(&a);
         lv_anim_set_var(&a, mole_mascot);
-        lv_anim_set_values(&a, 10, 12);
+        lv_anim_set_values(&a, 16, 18);
         lv_anim_set_time(&a, 1600);
         lv_anim_set_playback_time(&a, 1600);
         lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
@@ -436,7 +436,7 @@ static void mole_create_mascot(void)
 {
     lv_obj_t *o;
 
-    mole_mascot = mole_box(mole_scr, 10, 10, 30, 30, COL_BG, LV_OPA_TRANSP,
+    mole_mascot = mole_box(mole_scr, 10, 16, 30, 30, COL_BG, LV_OPA_TRANSP,
                           0, COL_BG, 0);
 
     /* 耳朵 */
@@ -506,9 +506,9 @@ static void mole_create_screen(void)
     /* 顶部：地鼠头像、标题、关卡徽章 */
     mole_create_mascot();
     mole_title = mole_label(mole_scr, "打地鼠", &cn_font_16, COL_TEXT,
-                            46, 12, 104, LV_TEXT_ALIGN_LEFT);
+                            46, 18, 104, LV_TEXT_ALIGN_LEFT);
 
-    mole_level_badge = mole_box(mole_scr, 166, 10, 64, 20, 0x0a0f14U,
+    mole_level_badge = mole_box(mole_scr, 166, 16, 64, 20, 0x0a0f14U,
                                 LV_OPA_70, LV_RADIUS_CIRCLE,
                                 COL_LINE_GREEN, 1);
     mole_level_label = mole_label(mole_level_badge, "第1关", &cn_font_12,
@@ -525,7 +525,7 @@ static void mole_create_screen(void)
     }
 
     /* 得分卡 */
-    mole_hero = mole_box(mole_scr, 10, 42, 220, 106, COL_CARD_TOP,
+    mole_hero = mole_box(mole_scr, 10, 48, 220, 106, COL_CARD_TOP,
                          LV_OPA_COVER, 16, COL_LINE_GREEN, 2);
     lv_obj_set_style_bg_grad_color(mole_hero, lv_color_hex(COL_CARD_BOTTOM), 0);
     lv_obj_set_style_bg_grad_dir(mole_hero, LV_GRAD_DIR_VER, 0);
@@ -582,7 +582,7 @@ static void mole_create_screen(void)
                                   COL_MUTED, 8, 2, 62, LV_TEXT_ALIGN_LEFT);
 
     /* 历史最高 / 命中 */
-    mole_best_card = mole_box(mole_scr, 10, 158, 104, 42, COL_CARD,
+    mole_best_card = mole_box(mole_scr, 10, 164, 104, 42, COL_CARD,
                               LV_OPA_COVER, 12, COL_LINE, 2);
     mole_label(mole_best_card, "历史最高", &cn_font_12, COL_MUTED,
                8, 4, 80, LV_TEXT_ALIGN_LEFT);
@@ -592,7 +592,7 @@ static void mole_create_screen(void)
                               72, 4, 24, LV_TEXT_ALIGN_RIGHT);
     lv_obj_add_flag(mole_new_tag, LV_OBJ_FLAG_HIDDEN);
 
-    card = mole_box(mole_scr, 126, 158, 104, 42, COL_CARD,
+    card = mole_box(mole_scr, 126, 164, 104, 42, COL_CARD,
                     LV_OPA_COVER, 12, COL_LINE, 2);
     mole_label(card, "命中", &cn_font_12, COL_MUTED,
                8, 4, 60, LV_TEXT_ALIGN_LEFT);
@@ -600,7 +600,7 @@ static void mole_create_screen(void)
                                  8, 18, 84, LV_TEXT_ALIGN_LEFT);
 
     /* 操作提示 */
-    mole_hint_box = mole_box(mole_scr, 20, 208, 200, 30, 0x08110dU,
+    mole_hint_box = mole_box(mole_scr, 20, 214, 200, 30, 0x08110dU,
                              LV_OPA_80, LV_RADIUS_CIRCLE, COL_LINE_GREEN, 1);
     lv_obj_set_flex_flow(mole_hint_box, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(mole_hint_box, LV_FLEX_ALIGN_CENTER,
@@ -612,7 +612,7 @@ static void mole_create_screen(void)
     mole_hint_text = mole_label_auto(mole_hint_box, "按电视开始",
                                      &cn_font_12, COL_TEXT);
 
-    hint_sub = mole_box(mole_scr, 0, 239, 240, 18, COL_BG, LV_OPA_TRANSP,
+    hint_sub = mole_box(mole_scr, 0, 245, 240, 18, COL_BG, LV_OPA_TRANSP,
                         0, COL_BG, 0);
     lv_obj_set_flex_flow(hint_sub, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(hint_sub, LV_FLEX_ALIGN_CENTER,
