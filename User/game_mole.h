@@ -13,11 +13,16 @@
 
 #include <stdint.h>
 
+#define MOLE_LEVEL_MIN      1U
+#define MOLE_LEVEL_MAX      5U
+
 void Mole_Init(void);
-void Mole_Start(void);
+void Mole_EnterReady(uint8_t level);
 void Mole_Stop(void);
 uint8_t Mole_Active(void);
 void Mole_Tick(void);
 void Mole_KeyPress(uint8_t key);
+uint32_t Mole_GetBest(void);
+uint8_t Mole_GetLastLevel(void);
 
 #endif /* __GAME_MOLE_H */

@@ -296,12 +296,12 @@ static void app_task(void *arg)
             if(Mole_Active())
             {
                 Mole_Stop();
-                Menu_Exit();        /* 回到主界面（菜单本来就没激活） */
                 for(i = 0; i < 8; i++)
                 {
                     LED_SetDevice(i, dev_on[i]);
                 }
                 LED_SetLevel(g_rgb_level);
+                Menu_OpenGameSettings();    /* 长按灯返回打地鼠设置 */
                 printf("GAME EXIT\r\n");
             }
             else if(Menu_Active())

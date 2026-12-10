@@ -90,6 +90,9 @@ static uint8_t ac_tx_flag = 0;      /* 刚发送过，标题短暂显示“已�
 static uint8_t info_page;
 static uint32_t info_last_ms;
 
+/* 打地鼠设置子菜单 */
+static uint8_t game_level;
+
 static const char *const ac_item_names[5] = { "开关", "模式", "温度", "风速", "扫风" };
 static const char *const ac_mode_names[5] = { "自动", "制冷", "抽湿", "送风", "制热" };
 static const char *const ac_fan_names[4]  = { "自动", "低", "中", "高" };
@@ -288,6 +291,61 @@ static void menu_row_style(uint8_t row, uint8_t selected)
                                 lv_color_hex(selected ? COL_DARK : COL_MUTED), 0);
     lv_obj_set_style_text_color(val_label[row],
                                 lv_color_hex(selected ? COL_DARK : COL_MUTED), 0);
+}
+
+/*********************************************************************
+ * @fn      game_menu_update
+ *
+ * @brief   打地鼠设置子菜单：关卡 / 历史最高 / 开始 / 速度 / 调关卡。
+ */
+static void game_menu_update(void)
+{
+    char buf[24];
+    uint8_t i;
+
+    if((game_level < MOLE_LEVEL_MIN) || (game_level > MOLE_LEVEL_MAX))
+    {
+        game_level = Mole_GetLastLevel();
+    }
+
+    lv_obj_set_style_text_font(title_label, &cn_font_16, 0);
+    lv_label_set_text(title_label, "打地鼠设置");
+
+    for(i = 0; i < MENU_ROWS; i++)
+    {
+        set_list_fonts(i, 1);
+        lv_label_set_text(row_label[i], "");
+        lv_label_set_text(val_label[i], "");
+        lv_obj_set_style_bg_opa(row_frame[i], LV_OPA_TRANSP, 0);
+        lv_obj_set_style_border_color(row_frame[i], lv_color_hex(COL_WHITE), 0);
+    }
+
+    lv_label_set_text(row_label[0], "关卡");
+    lv_snprintf(buf, sizeof(buf), "第 %u 关", (unsigned)game_level);
+    lv_label_set_text(val_label[0], buf);
+
+    lv_label_set_text(row_label[1], "历史最高");
+    lv_snprintf(buf, sizeof(buf), "%u", (unsigned)Mole_GetBest());
+    lv_label_set_text(val_label[1], buf);
+
+    lv_label_set_text(row_label[2], "开始游戏");
+    lv_label_set_text(val_label[2], "按电视");
+
+    lv_label_set_text(row_label[3], "速度");
+    lv_snprintf(buf, sizeof(buf), "%u/5", (unsigned)game_level);
+    lv_label_set_text(val_label[3], buf);
+
+    lv_label_set_text(row_label[4], "调关卡");
+    lv_label_set_text(val_label[4], "SW3/7");
+
+    for(i = 0; i < MENU_ROWS; i++)
+    {
+        menu_row_style(i, (i == 0U) ? 1U : 0U);
+    }
+    for(i = 1; i < MENU_ROWS; i++)
+    {
+        lv_obj_set_style_text_color(val_label[i], lv_color_hex(COL_TEXT), 0);
+    }
 }
 
 /*********************************************************************
@@ -517,6 +575,12 @@ static void menu_update(void)
     rtc_datetime_t now;
     uint8_t i, item;
 
+    if(level == 11)
+    {
+        game_menu_update();
+        return;
+    }
+
     if(level == 6 || level == 7)
     {
         ir_lib_update();
@@ -653,7 +717,7 @@ static void menu_update(void)
                 break;
 
             case 7:
-                lv_label_set_text(val_label[i], "开始");
+                lv_label_set_text(val_label[i], "设置");
                 break;
         }
     }
@@ -854,6 +918,22 @@ void Menu_Enter(void)
 }
 
 /*********************************************************************
+ * @fn      Menu_OpenGameSettings
+ *
+ * @brief   从游戏界面长按灯返回时，直接打开“打地鼠设置”子菜单。
+ */
+void Menu_OpenGameSettings(void)
+{
+    Menu_Enter();
+    game_level = Mole_GetLastLevel();
+    sel = (uint8_t)(MENU_ITEMS - 1U);
+    ensure_visible(sel, &top, MENU_ITEMS);
+    level = 11;
+    menu_update();
+    printf("GAME MENU OPEN L%u\r\n", (unsigned)game_level);
+}
+
+/*********************************************************************
  * @fn      Menu_Exit
  *
  * @brief   退出设置菜单，回到主界面。
@@ -926,6 +1006,10 @@ void Menu_Up(void)
     {
         info_page = (info_page == 0U) ? 3U : (uint8_t)(info_page - 1U);
         info_last_ms = lv_tick_get();
+    }
+    else if(level == 11)
+    {
+        game_level = (game_level >= MOLE_LEVEL_MAX) ? 1U : (uint8_t)(game_level + 1U);
     }
     else if(level == 2)
     {
@@ -1058,6 +1142,11 @@ void Menu_Down(void)
         info_page = (uint8_t)((info_page + 1U) % 4U);
         info_last_ms = lv_tick_get();
     }
+    else if(level == 11)
+    {
+        game_level = (game_level <= MOLE_LEVEL_MIN) ? MOLE_LEVEL_MAX
+                                                     : (uint8_t)(game_level - 1U);
+    }
     else if(level == 2)
     {
         if(g_rgb_level > 0U)
@@ -1141,6 +1230,13 @@ void Menu_Confirm(void)
         return;
     }
 
+    if(level == 11)
+    {
+        Menu_Exit();
+        Mole_EnterReady(game_level);
+        return;
+    }
+
     if(level == 0)
     {
         if(sel == 0)
@@ -1184,9 +1280,9 @@ void Menu_Confirm(void)
         }
         else
         {
-            Menu_Exit();
-            Mole_Start();
-            return;     /* 游戏界面已接管，菜单对象不再刷新 */
+            game_level = Mole_GetLastLevel();
+            level = 11;
+            printf("GAME MENU L%u\r\n", (unsigned)game_level);
         }
     }
     else if(level == 6)

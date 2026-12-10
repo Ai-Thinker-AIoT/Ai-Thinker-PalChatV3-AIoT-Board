@@ -23,6 +23,7 @@ extern uint8_t g_weekday_offset;  /* 0..6, display offset */
 
 void Menu_Init(void);
 void Menu_Enter(void);
+void Menu_OpenGameSettings(void);
 void Menu_Exit(void);
 void Menu_Up(void);
 void Menu_Down(void);
