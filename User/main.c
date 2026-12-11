@@ -95,16 +95,23 @@ static void ch_mode_init(void)
  */
 void App_SetDevice(uint8_t dev, uint8_t on)
 {
+    uint8_t changed;
+
     if(dev > 7U)
     {
         return;
     }
 
+    changed = (dev_on[dev] != (on ? 1U : 0U)) ? 1U : 0U;
     dev_on[dev] = on ? 1U : 0U;
     LED_SetDevice(dev, dev_on[dev]);
     UI_DashSetDevice(dev, dev_on[dev]);
-    UI_DashShowFeedback(dev, dev_on[dev]);
-    Beep_Request(2700, 40);
+
+    if(changed)
+    {
+        UI_DashShowFeedback(dev, dev_on[dev]);
+        Beep_Request(2700, 40);
+    }
 }
 
 /*********************************************************************
