@@ -21,5 +21,7 @@ void BUZZ_Init(void);
 void BUZZ_Beep(uint16_t ms);
 void BUZZ_Tone(uint16_t freq_hz, uint16_t ms);
 void BUZZ_StartupMelody(void);
+void BUZZ_SetEnabled(uint8_t on);
+uint8_t BUZZ_IsEnabled(void);
 
 #endif /* __BUZZER_H */

@@ -44,7 +44,7 @@
 extern const lv_font_t ui_font_menu;
 extern const lv_font_t cn_font_16;
 
-#define MENU_ITEMS 9
+#define MENU_ITEMS 10
 #define MENU_ROWS  5
 
 uint8_t g_rgb_level = 8;
@@ -100,7 +100,7 @@ static const char *const ac_fan_names[4]  = { "自动", "低", "中", "高" };
 
 static const char *const menu_names[MENU_ITEMS] =
 {
-    "红外学习", "红外码库", "RGB亮度", "屏幕亮度", "时间调整", "日期调整", "系统信息", "打地鼠", "温湿度记录"
+    "红外学习", "红外码库", "RGB亮度", "屏幕亮度", "时间调整", "日期调整", "系统信息", "打地鼠", "温湿度记录", "提示音"
 };
 
 static const int32_t row_y[5] = { 40, 78, 116, 154, 192 };
@@ -613,7 +613,7 @@ static void menu_update(void)
     {
         item = (uint8_t)(top + i);
 
-        set_list_fonts(i, (item == 1) || (item == 6) || (item == 7) || (item == 8));
+        set_list_fonts(i, (item == 1) || (item == 6) || (item == 7) || (item == 8) || (item == 9));
         lv_label_set_text(row_label[i], menu_names[item]);
 
         menu_row_style(i, item == sel);
@@ -730,6 +730,10 @@ static void menu_update(void)
             case 8:
                 lv_label_set_text(val_label[i], "查看");
                 break;
+
+            case 9:
+                lv_label_set_text(val_label[i], BUZZ_IsEnabled() ? "开" : "关");
+                break;
         }
     }
 }
@@ -769,6 +773,10 @@ void Menu_Init(void)
     {
         g_weekday_offset = 0;
     }
+
+    /* 提示音开关：BKP_DR11，默认开启 */
+    v = BKP_ReadBackupRegister(BKP_DR11);
+    BUZZ_SetEnabled(((v & 0xFF00U) == 0x5B00U) ? (uint8_t)(v & 0x01U) : 1U);
 
     /* 码库上次选择的品牌/码组 */
     brand_sel = 0;
@@ -937,7 +945,7 @@ void Menu_OpenGameSettings(void)
 {
     Menu_Enter();
     game_level = Mole_GetLastLevel();
-    sel = (uint8_t)(MENU_ITEMS - 2U);   /* 打地鼠固定在第 8 项（索引 7） */
+    sel = 7U;                           /* 打地鼠固定在第 8 项（索引 7） */
     ensure_visible(sel, &top, MENU_ITEMS);
     level = 11;
     menu_update();
@@ -1304,11 +1312,25 @@ void Menu_Confirm(void)
             level = 11;
             printf("GAME MENU L%u\r\n", (unsigned)game_level);
         }
-        else
+        else if(sel == 8)
         {
             level = 12;
             EnvHistory_Show();
             return;
+        }
+        else if(sel == 9)
+        {
+            uint8_t on = BUZZ_IsEnabled() ? 0U : 1U;
+
+            BUZZ_SetEnabled(on);
+            PWR_BackupAccessCmd(ENABLE);
+            BKP_WriteBackupRegister(BKP_DR11, (uint16_t)(0x5B00U | on));
+
+            if(on)
+            {
+                Beep_Request(2700, 40);
+            }
+            printf("SOUND %s\r\n", on ? "ON" : "OFF");
         }
     }
     else if(level == 6)
@@ -1570,6 +1592,7 @@ void Menu_Save(void)
     BKP_WriteBackupRegister(BKP_DR4, (uint16_t)(0x5A00U | g_rgb_level));
     BKP_WriteBackupRegister(BKP_DR5, (uint16_t)(0x5A00U | g_screen_level));
     BKP_WriteBackupRegister(BKP_DR6, (uint16_t)(0x5A00U | (g_weekday_offset & 0x07U)));
+    BKP_WriteBackupRegister(BKP_DR11, (uint16_t)(0x5B00U | (BUZZ_IsEnabled() ? 1U : 0U)));
     BKP_WriteBackupRegister(BKP_DR1, ir_lib_chosen ? (uint16_t)(ir_lib_brand + 1U) : 0U);
     BKP_WriteBackupRegister(BKP_DR2, ir_lib_chosen ? ir_lib_code : 0U);
 }

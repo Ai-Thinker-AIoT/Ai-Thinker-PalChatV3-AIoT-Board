@@ -25,6 +25,9 @@
 #define BUZZ_TIM       TIM4
 #define BUZZ_TIM_CLK   RCC_PB1Periph_TIM4
 
+/* 提示音总开关：关闭后所有 BUZZ_Tone/上电旋律都静音 */
+static volatile uint8_t s_buzz_enabled = 1U;
+
 /*********************************************************************
  * @fn      BUZZ_Init
  *
@@ -76,7 +79,7 @@ void BUZZ_Tone(uint16_t freq_hz, uint16_t ms)
 {
     uint32_t arr;
 
-    if(freq_hz < 100U)
+    if(!s_buzz_enabled || (freq_hz < 100U))
     {
         return;
     }
@@ -118,9 +121,43 @@ void BUZZ_StartupMelody(void)
     static const uint16_t notes[4] = { 1568U, 1760U, 1976U, 2093U };
     uint8_t i;
 
+    if(!s_buzz_enabled)
+    {
+        return;
+    }
+
     for(i = 0; i < 4U; i++)
     {
         BUZZ_Tone(notes[i], 60U);
         vTaskDelay(pdMS_TO_TICKS(20));
     }
+}
+
+/*********************************************************************
+ * @fn      BUZZ_SetEnabled
+ *
+ * @brief   打开/关闭提示音总开关；关闭时立即把占空比清零。
+ *
+ * @param   on - 1=开启，0=静音
+ */
+void BUZZ_SetEnabled(uint8_t on)
+{
+    s_buzz_enabled = on ? 1U : 0U;
+
+    if(!s_buzz_enabled)
+    {
+        TIM_SetCompare4(BUZZ_TIM, 0U);
+    }
+}
+
+/*********************************************************************
+ * @fn      BUZZ_IsEnabled
+ *
+ * @brief   查询提示音总开关。
+ *
+ * @return  1=开启，0=静音
+ */
+uint8_t BUZZ_IsEnabled(void)
+{
+    return s_buzz_enabled;
 }
