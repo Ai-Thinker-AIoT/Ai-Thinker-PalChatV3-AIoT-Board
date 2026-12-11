@@ -110,7 +110,12 @@ void App_SetDevice(uint8_t dev, uint8_t on)
     if(changed)
     {
         UI_DashShowFeedback(dev, dev_on[dev]);
-        Beep_Request(2700, 40);
+
+        /* M64 模式下蜂鸣器归 M64 控制，CH32 不再叠加第二声 */
+        if(GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_8) == Bit_RESET)
+        {
+            Beep_Request(2700, 40);
+        }
     }
 }
 
@@ -376,6 +381,9 @@ static void app_task(void *arg)
         {
             last_rgb_level = g_rgb_level;
             LED_SetLevel(g_rgb_level);
+
+            /* M64 模式下调亮度时同步给 M64 的灯链 */
+            M64_SyncLedState();
         }
 
 
@@ -549,6 +557,7 @@ int main(void)
     Menu_Init();        /* 创建设置菜单，并记录主界面供退出返回 */
     Mole_Init();        /* 读回打地鼠最高分 */
     LED_SetLevel(g_rgb_level);  /* 用 BKP 里的亮度初始化灯 */
+    M64_SyncLedState();         /* 上电补发实际亮度到 M64 */
     {
         lv_mem_monitor_t mon;
 

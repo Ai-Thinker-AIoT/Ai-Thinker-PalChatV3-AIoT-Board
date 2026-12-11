@@ -20,6 +20,7 @@
 #include "m64_service.h"
 #include "ch32v4x7.h"
 #include "app_control.h"
+#include "settings_menu.h"
 #include "debug.h"
 
 #include <stdio.h>
@@ -597,12 +598,13 @@ void M64_NotifyMode(uint8_t m64_mode)
         m64_write(buf, (uint16_t)n);
     }
 
-    /* 切到 M64 时把 CH32 当前的 8 个设备开关同步过去，M64 只更新变化的像素 */
+    /* 切到 M64 时把 CH32 当前的 8 个开关和 RGB 亮度同步过去 */
     if(mode == 0U)
     {
         char led[24];
-        int m = snprintf(led, sizeof(led), "led-state %02X\r\n",
-                         (unsigned)App_GetDeviceMask());
+        int m = snprintf(led, sizeof(led), "led-state %02X %u\r\n",
+                         (unsigned)App_GetDeviceMask(),
+                         (unsigned)g_rgb_level);
 
         if(m > 0)
         {
@@ -613,6 +615,34 @@ void M64_NotifyMode(uint8_t m64_mode)
     s_last_notified_mode = mode;
 
     printf("M64 MODE %u (%s)\r\n", (unsigned)mode, (m64_mode != 0U) ? "M64" : "CH32");
+}
+
+/*********************************************************************
+ * @fn      M64_SyncLedState
+ *
+ * @brief   重新同步 8 设备掩码和 RGB 亮度；用于上电 Menu_Init 读完 BKP 后补发。
+ */
+void M64_SyncLedState(void)
+{
+    char led[24];
+    int n;
+
+    /* PA8 高电平才是 M64 模式；CH32 模式不需要同步 */
+    if(GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_8) == Bit_RESET)
+    {
+        return;
+    }
+
+    n = snprintf(led, sizeof(led), "led-state %02X %u\r\n",
+                 (unsigned)App_GetDeviceMask(),
+                 (unsigned)g_rgb_level);
+    if(n > 0)
+    {
+        m64_write(led, (uint16_t)n);
+    }
+
+    printf("M64 LED %02X L%u\r\n",
+           (unsigned)App_GetDeviceMask(), (unsigned)g_rgb_level);
 }
 
 /*********************************************************************
