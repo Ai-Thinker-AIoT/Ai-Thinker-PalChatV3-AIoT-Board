@@ -129,6 +129,11 @@ void App_ReportDevice(uint8_t dev, uint8_t on)
         return;
     }
 
+    if(dev_on[dev] == (on ? 1U : 0U))
+    {
+        return;     /* M64 的 mcp_set 可能已先更新，避免重复动画 */
+    }
+
     dev_on[dev] = on ? 1U : 0U;
     LED_SetDevice(dev, dev_on[dev]);    /* 保持 CH32 影子状态，切回 CH32 时立即正确 */
     UI_DashSetDevice(dev, dev_on[dev]);
