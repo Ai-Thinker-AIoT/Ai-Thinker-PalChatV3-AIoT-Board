@@ -611,6 +611,11 @@ void M64_NotifyMode(uint8_t m64_mode)
             m64_write(led, (uint16_t)m);
         }
     }
+    else
+    {
+        /* 切到 CH32：SHT30 回到 CH32 侧，清掉 M64 的旧缓存 */
+        m64_write("sht30-clear\r\n", 13U);
+    }
 
     s_last_notified_mode = mode;
 
@@ -643,6 +648,27 @@ void M64_SyncLedState(void)
 
     printf("M64 LED %02X L%u\r\n",
            (unsigned)App_GetDeviceMask(), (unsigned)g_rgb_level);
+}
+
+/*********************************************************************
+ * @fn      M64_ReportSensor
+ *
+ * @brief   把 CH32 最新温湿度发给 M64，供在线语音查询使用。
+ *
+ * @param   temp_x10 - 温度 ×10
+ *          rh_x10   - 湿度 ×10
+ */
+void M64_ReportSensor(int16_t temp_x10, uint16_t rh_x10)
+{
+    char buf[24];
+    int n;
+
+    n = snprintf(buf, sizeof(buf), "sht30 %d %u\r\n",
+                 (int)temp_x10, (unsigned)rh_x10);
+    if(n > 0)
+    {
+        m64_write(buf, (uint16_t)n);
+    }
 }
 
 /*********************************************************************

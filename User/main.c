@@ -231,6 +231,7 @@ static void app_task(void *arg)
                 case UI_EVT_SENSOR:
                     UI_DashSetSensor((int16_t)evt.a, (uint16_t)evt.b);
                     EnvHistory_Push((int16_t)evt.a, (uint16_t)evt.b);
+                    M64_ReportSensor((int16_t)evt.a, (uint16_t)evt.b);
                     break;
 
                 case UI_EVT_TIME:

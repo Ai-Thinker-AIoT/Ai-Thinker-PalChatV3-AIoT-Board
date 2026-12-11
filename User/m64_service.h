@@ -17,5 +17,6 @@ void M64_Init(void);
 void M64_Poll(void);
 void M64_NotifyMode(uint8_t m64_mode);
 void M64_SyncLedState(void);
+void M64_ReportSensor(int16_t temp_x10, uint16_t rh_x10);
 
 #endif /* __M64_SERVICE_H */
