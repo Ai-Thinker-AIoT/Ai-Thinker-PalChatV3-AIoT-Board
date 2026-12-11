@@ -111,10 +111,15 @@ void App_SetDevice(uint8_t dev, uint8_t on)
     {
         UI_DashShowFeedback(dev, dev_on[dev]);
 
-        /* M64 模式下蜂鸣器归 M64 控制，CH32 不再叠加第二声 */
         if(GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_8) == Bit_RESET)
         {
+            /* CH32 模式：蜂鸣器在本侧 */
             Beep_Request(2700, 40);
+        }
+        else
+        {
+            /* M64 模式：按键也要把新状态同步给 M64 的灯链 */
+            M64_SyncLedState();
         }
     }
 }
