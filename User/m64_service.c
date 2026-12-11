@@ -380,6 +380,27 @@ static void m64_handle_line(void)
     char tool[20];
     char action[20];
 
+    /* M64 本地控制灯后主动上报；CH32 无法从 WS2812 数据线反读灯状态 */
+    if(m64_json_is(s_line, "\"msgType\"", "\"light_status\""))
+    {
+        char val[8];
+
+        printf("M64 RX %s\r\n", s_line);
+
+        if(m64_json_string(s_line, "\"data\"", val, sizeof(val)))
+        {
+            if(strcmp(val, "on") == 0)
+            {
+                App_ReportDevice(0U, 1U);
+            }
+            else if(strcmp(val, "off") == 0)
+            {
+                App_ReportDevice(0U, 0U);
+            }
+        }
+        return;
+    }
+
     is_set   = m64_json_is(s_line, "\"msgType\"", "\"mcp_set\"");
     is_check = m64_json_is(s_line, "\"msgType\"", "\"mcp_check\"");
 

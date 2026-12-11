@@ -108,6 +108,27 @@ void App_SetDevice(uint8_t dev, uint8_t on)
 }
 
 /*********************************************************************
+ * @fn      App_ReportDevice
+ *
+ * @brief   M64 本地控制灯后同步状态：更新屏幕和 LED 影子状态，不再蜂鸣。
+ *
+ * @param   dev - 屏幕设备索引 0..7（0=灯）
+ *          on  - 1=开，0=关
+ */
+void App_ReportDevice(uint8_t dev, uint8_t on)
+{
+    if(dev > 7U)
+    {
+        return;
+    }
+
+    dev_on[dev] = on ? 1U : 0U;
+    LED_SetDevice(dev, dev_on[dev]);    /* 保持 CH32 影子状态，切回 CH32 时立即正确 */
+    UI_DashSetDevice(dev, dev_on[dev]);
+    UI_DashShowFeedback(dev, dev_on[dev]);
+}
+
+/*********************************************************************
  * @fn      App_GetDevice
  *
  * @brief   读取设备当前开关状态。
