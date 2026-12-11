@@ -186,16 +186,199 @@ static uint8_t m64_json_is(const char *line, const char *key, const char *value)
 }
 
 /*********************************************************************
+ * @fn      m64_json_string
+ *
+ * @brief   取 JSON 字符串值到缓冲（去引号），允许冒号两侧有空格。
+ *
+ * @param   line - JSON 文本
+ *          key  - 带双引号的键
+ *          out  - 输出缓冲
+ *          size - 缓冲长度
+ *
+ * @return  1=解析成功，0=没有该键或格式不对
+ */
+static uint8_t m64_json_string(const char *line, const char *key, char *out, uint16_t size)
+{
+    const char *p = m64_json_value(line, key);
+    uint16_t n = 0;
+
+    if((p == NULL) || (out == NULL) || (size == 0U) || (*p != '"'))
+    {
+        return 0;
+    }
+
+    p++;
+    while((*p != '\0') && (*p != '"'))
+    {
+        if(n < (size - 1U))
+        {
+            out[n] = *p;
+            n++;
+        }
+        p++;
+    }
+    out[n] = '\0';
+
+    return (*p == '"') ? 1U : 0U;
+}
+
+/*********************************************************************
+ * @fn      m64_json_uint
+ *
+ * @brief   取 JSON 非负整数值。
+ *
+ * @param   line - JSON 文本
+ *          key  - 带双引号的键
+ *          out  - 输出数值
+ *
+ * @return  1=解析成功，0=没有该键或不是数字
+ */
+static uint8_t m64_json_uint(const char *line, const char *key, uint16_t *out)
+{
+    const char *p = m64_json_value(line, key);
+    const char *start;
+    uint32_t v = 0;
+
+    if((p == NULL) || (out == NULL))
+    {
+        return 0;
+    }
+
+    start = p;
+    while((*p >= '0') && (*p <= '9'))
+    {
+        v = (v * 10U) + (uint32_t)(*p - '0');
+        if(v > 0xFFFFU)
+        {
+            v = 0xFFFFU;
+        }
+        p++;
+    }
+
+    if(p == start)
+    {
+        return 0;
+    }
+
+    *out = (uint16_t)v;
+    return 1;
+}
+
+/*********************************************************************
+ * @fn      m64_tool_to_dev
+ *
+ * @brief   M64 工具名 -> 屏幕设备索引。
+ *
+ * @param   tool - 工具名
+ *
+ * @return  0..7；未知工具返回 -1
+ */
+static int8_t m64_tool_to_dev(const char *tool)
+{
+    static const char *const names[8] =
+    {
+        "light", "fan", "curtain", "door_lock",
+        "tv", "robot_vacuum", "socket", "toilet"
+    };
+    uint8_t i;
+
+    for(i = 0U; i < 8U; i++)
+    {
+        if(strcmp(tool, names[i]) == 0)
+        {
+            return (int8_t)i;
+        }
+    }
+
+    return -1;
+}
+
+/*********************************************************************
+ * @fn      m64_action_to_state
+ *
+ * @brief   动作名 -> 开关状态。
+ *
+ * @param   action - on/off/open/close/start/stop/seat_open/seat_close
+ *          on     - 输出 1=开，0=关
+ *
+ * @return  1=认识该动作，0=不支持
+ */
+static uint8_t m64_action_to_state(const char *action, uint8_t *on)
+{
+    if((strcmp(action, "on") == 0) || (strcmp(action, "open") == 0) ||
+       (strcmp(action, "start") == 0) || (strcmp(action, "seat_open") == 0))
+    {
+        *on = 1U;
+        return 1;
+    }
+
+    if((strcmp(action, "off") == 0) || (strcmp(action, "close") == 0) ||
+       (strcmp(action, "stop") == 0) || (strcmp(action, "seat_close") == 0))
+    {
+        *on = 0U;
+        return 1;
+    }
+
+    return 0;
+}
+
+/*********************************************************************
+ * @fn      m64_cmd_id_to_state
+ *
+ * @brief   7014 命令 ID -> 设备与开关状态（只映射本板 8 个设备）。
+ *
+ * @param   cmd_id - 7014 命令 ID
+ *          dev    - 输出设备索引
+ *          on     - 输出 1=开，0=关
+ *
+ * @return  1=已映射，0=不是本板设备命令
+ */
+static uint8_t m64_cmd_id_to_state(uint16_t cmd_id, uint8_t *dev, uint8_t *on)
+{
+    switch(cmd_id)
+    {
+        case 2U:  *dev = 0U; *on = 1U; return 1;   /* light on */
+        case 3U:  *dev = 0U; *on = 0U; return 1;   /* light off */
+        case 10U: *dev = 1U; *on = 1U; return 1;   /* fan on */
+        case 11U: *dev = 1U; *on = 0U; return 1;   /* fan off */
+        case 16U: *dev = 2U; *on = 1U; return 1;   /* curtain open */
+        case 17U: *dev = 2U; *on = 0U; return 1;   /* curtain close */
+        case 18U: *dev = 3U; *on = 1U; return 1;   /* door_lock open */
+        case 19U: *dev = 3U; *on = 0U; return 1;   /* door_lock close */
+        case 20U: *dev = 4U; *on = 1U; return 1;   /* tv on */
+        case 21U: *dev = 4U; *on = 0U; return 1;   /* tv off */
+        case 22U: *dev = 5U; *on = 1U; return 1;   /* robot_vacuum start */
+        case 23U: *dev = 5U; *on = 0U; return 1;   /* robot_vacuum stop */
+        case 24U: *dev = 6U; *on = 1U; return 1;   /* socket on */
+        case 25U: *dev = 6U; *on = 0U; return 1;   /* socket off */
+        case 34U: *dev = 7U; *on = 1U; return 1;   /* toilet seat_open */
+        case 35U: *dev = 7U; *on = 0U; return 1;   /* toilet seat_close */
+        default:
+            return 0;
+    }
+}
+
+/*********************************************************************
  * @fn      m64_handle_line
  *
- * @brief   处理一行完整 JSON：mcp_set/mcp_check -> 控制灯并回复。
+ * @brief   处理一行完整 JSON：mcp_set/mcp_check -> 控制对应设备并回复。
  */
 static void m64_handle_line(void)
 {
     uint8_t is_set;
     uint8_t is_check;
-    uint8_t parsed = 0;
-    uint8_t on = 0;
+    uint8_t has_tool;
+    uint8_t has_action;
+    uint8_t has_id;
+    uint8_t has_enabled = 0U;
+    uint8_t enabled = 0U;
+    uint8_t mapped = 0U;
+    uint8_t dev = 0U;
+    uint8_t on = 0U;
+    uint16_t cmd_id = 0U;
+    int8_t dev_by_tool;
+    char tool[20];
+    char action[20];
 
     is_set   = m64_json_is(s_line, "\"msgType\"", "\"mcp_set\"");
     is_check = m64_json_is(s_line, "\"msgType\"", "\"mcp_check\"");
@@ -212,48 +395,64 @@ static void m64_handle_line(void)
 
     printf("M64 RX %s\r\n", s_line);
 
-    /* 当前只实现 light 工具；未知工具按失败回复，避免 AI 端等到 5 秒超时 */
-    if(!m64_json_is(s_line, "\"tools\"", "\"light\""))
-    {
-        m64_send_status(0);
-        return;
-    }
+    has_tool = m64_json_string(s_line, "\"tools\"", tool, sizeof(tool));
+    has_action = m64_json_string(s_line, "\"cmd\"", action, sizeof(action));
+    has_id = m64_json_uint(s_line, "\"cmd_id\"", &cmd_id);
 
-    /* 查询指令：直接回当前灯状态 */
-    if(is_check)
+    if(m64_json_is(s_line, "\"enabled\"", "true"))
     {
-        m64_send_status(App_GetDevice(0));
-        return;
-    }
-
-    if(m64_json_is(s_line, "\"cmd\"", "\"on\""))
-    {
-        on = 1U;
-        parsed = 1U;
-    }
-    else if(m64_json_is(s_line, "\"cmd\"", "\"off\""))
-    {
-        on = 0U;
-        parsed = 1U;
-    }
-    else if(m64_json_is(s_line, "\"enabled\"", "true"))
-    {
-        on = 1U;
-        parsed = 1U;
+        has_enabled = 1U;
+        enabled = 1U;
     }
     else if(m64_json_is(s_line, "\"enabled\"", "false"))
     {
-        on = 0U;
-        parsed = 1U;
+        has_enabled = 1U;
+        enabled = 0U;
     }
 
-    if(!parsed)
+    if(!has_tool || (dev_by_tool = m64_tool_to_dev(tool)) < 0)
+    {
+        /* 未知工具按失败回复，避免 AI 端等到 5 秒超时 */
+        m64_send_status(0);
+        return;
+    }
+
+    /* 查询指令：直接回当前设备状态 */
+    if(is_check)
+    {
+        m64_send_status(App_GetDevice((uint8_t)dev_by_tool));
+        return;
+    }
+
+    /* 优先按 cmd_id 映射；在线命令 cmd_id=0 时退回 tool/action */
+    if(has_id && m64_cmd_id_to_state(cmd_id, &dev, &on))
+    {
+        if(dev != (uint8_t)dev_by_tool)
+        {
+            m64_send_status(0);      /* 工具名和命令 ID 不一致 */
+            return;
+        }
+        mapped = 1U;
+    }
+    else if(has_action && m64_action_to_state(action, &on))
+    {
+        dev = (uint8_t)dev_by_tool;
+        mapped = 1U;
+    }
+    else if(has_enabled)
+    {
+        dev = (uint8_t)dev_by_tool;
+        on = enabled;
+        mapped = 1U;
+    }
+
+    if(!mapped)
     {
         m64_send_status(0);
         return;
     }
 
-    App_SetDevice(0U, on);      /* 灯 RGB + 屏幕反馈动画 + 蜂鸣 */
+    App_SetDevice(dev, on);      /* RGB + 屏幕反馈动画 + 蜂鸣 */
     m64_send_status(1);
 }
 
