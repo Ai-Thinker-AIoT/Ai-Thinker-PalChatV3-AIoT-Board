@@ -54,6 +54,8 @@
 #include "game_mole.h"
 #include "psram_pool.h"
 #include "env_history.h"
+#include "m64_service.h"
+#include "app_control.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -81,6 +83,47 @@ static void ch_mode_init(void)
     gpio.GPIO_Mode  = GPIO_Mode_IN_FLOATING;
     gpio.GPIO_Speed = GPIO_Speed_High;
     GPIO_Init(GPIOA, &gpio);
+}
+
+/*********************************************************************
+ * @fn      App_SetDevice
+ *
+ * @brief   统一设置设备开关：状态、LED、屏幕图标、反馈动画、蜂鸣。
+ *
+ * @param   dev - 屏幕设备索引 0..7（0=灯）
+ *          on  - 1=开，0=关
+ */
+void App_SetDevice(uint8_t dev, uint8_t on)
+{
+    if(dev > 7U)
+    {
+        return;
+    }
+
+    dev_on[dev] = on ? 1U : 0U;
+    LED_SetDevice(dev, dev_on[dev]);
+    UI_DashSetDevice(dev, dev_on[dev]);
+    UI_DashShowFeedback(dev, dev_on[dev]);
+    Beep_Request(2700, 40);
+}
+
+/*********************************************************************
+ * @fn      App_GetDevice
+ *
+ * @brief   读取设备当前开关状态。
+ *
+ * @param   dev - 屏幕设备索引 0..7
+ *
+ * @return  1=开，0=关；越界返回 0
+ */
+uint8_t App_GetDevice(uint8_t dev)
+{
+    if(dev > 7U)
+    {
+        return 0;
+    }
+
+    return dev_on[dev];
 }
 
 /*********************************************************************
@@ -117,6 +160,7 @@ static void app_task(void *arg)
     {
         lv_timer_handler();
         UI_DashTick();
+        M64_Poll();         /* M64 指令解析/回复（在 UI 任务里执行动画） */
 
         /* ---------- 其他任务投递过来的 UI 事件 ---------- */
         while(UI_Receive(&evt))
@@ -141,6 +185,7 @@ static void app_task(void *arg)
 
                 case UI_EVT_MODE:
                     UI_DashSetMode((uint8_t)evt.a);
+                    M64_NotifyMode((uint8_t)evt.a);
                     break;
 
                 case UI_EVT_KEY:
@@ -214,16 +259,14 @@ static void app_task(void *arg)
                 if((changed & (1 << 7)) && (stable & (1 << 7)))
                 {
                     uint8_t dev = KEY_DeviceOfKey(7);
+                    uint8_t on;
 
                     tv_press_ms = lv_tick_get();
                     tv_long_fired = 0;
 
-                    dev_on[dev] ^= 1;
-                    LED_SetDevice(dev, dev_on[dev]);
-                    UI_DashSetDevice(dev, dev_on[dev]);
-                    UI_DashShowFeedback(dev, dev_on[dev]);
-                    Beep_Request(2700, 40);
-                    printf("%s %s\r\n", KEY_Name(7), dev_on[dev] ? "ON" : "OFF");
+                    on = dev_on[dev] ? 0U : 1U;
+                    App_SetDevice(dev, on);
+                    printf("%s %s\r\n", KEY_Name(7), on ? "ON" : "OFF");
                 }
 
                 /* 主界面其他键：按下沿切换对应设备/灯 */
@@ -242,14 +285,10 @@ static void app_task(void *arg)
 
                     {
                         uint8_t dev = KEY_DeviceOfKey(i);
+                        uint8_t on = dev_on[dev] ? 0U : 1U;
 
-                        dev_on[dev] ^= 1;
-                        LED_SetDevice(dev, dev_on[dev]);
-
-                        UI_DashSetDevice(dev, dev_on[dev]);
-                        UI_DashShowFeedback(dev, dev_on[dev]);
-                        Beep_Request(2700, 40);
-                        printf("%s %s\r\n", KEY_Name(i), dev_on[dev] ? "ON" : "OFF");
+                        App_SetDevice(dev, on);
+                        printf("%s %s\r\n", KEY_Name(i), on ? "ON" : "OFF");
                     }
                 }
             }
@@ -433,6 +472,8 @@ int main(void)
     SHT30_Init();
     printf("SHT OK\r\n");
     printf("HXD UART %s\r\n", HXD_Init() ? "OK" : "ERR");
+    M64_Init();
+    printf("M64 UART OK\r\n");
     printf("PERIPH OK\r\n");
 
     RTC_ClockInit();
