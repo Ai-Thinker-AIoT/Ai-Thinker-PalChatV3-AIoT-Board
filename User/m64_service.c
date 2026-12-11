@@ -402,6 +402,31 @@ static void m64_handle_line(void)
         return;
     }
 
+    /* M64 本地控制任意设备后的状态上报 */
+    if(m64_json_is(s_line, "\"msgType\"", "\"device_status\""))
+    {
+        char tool[20];
+        char val[8];
+        int8_t dev;
+
+        printf("M64 RX %s\r\n", s_line);
+
+        if(m64_json_string(s_line, "\"tools\"", tool, sizeof(tool)) &&
+           ((dev = m64_tool_to_dev(tool)) >= 0) &&
+           m64_json_string(s_line, "\"data\"", val, sizeof(val)))
+        {
+            if(strcmp(val, "on") == 0)
+            {
+                App_ReportDevice((uint8_t)dev, 1U);
+            }
+            else if(strcmp(val, "off") == 0)
+            {
+                App_ReportDevice((uint8_t)dev, 0U);
+            }
+        }
+        return;
+    }
+
     is_set   = m64_json_is(s_line, "\"msgType\"", "\"mcp_set\"");
     is_check = m64_json_is(s_line, "\"msgType\"", "\"mcp_check\"");
 
@@ -571,6 +596,20 @@ void M64_NotifyMode(uint8_t m64_mode)
     {
         m64_write(buf, (uint16_t)n);
     }
+
+    /* 切到 M64 时把 CH32 当前的 8 个设备开关同步过去，M64 只更新变化的像素 */
+    if(mode == 0U)
+    {
+        char led[24];
+        int m = snprintf(led, sizeof(led), "led-state %02X\r\n",
+                         (unsigned)App_GetDeviceMask());
+
+        if(m > 0)
+        {
+            m64_write(led, (uint16_t)m);
+        }
+    }
+
     s_last_notified_mode = mode;
 
     printf("M64 MODE %u (%s)\r\n", (unsigned)mode, (m64_mode != 0U) ? "M64" : "CH32");

@@ -16,5 +16,6 @@
 void App_SetDevice(uint8_t dev, uint8_t on);
 void App_ReportDevice(uint8_t dev, uint8_t on);
 uint8_t App_GetDevice(uint8_t dev);
+uint8_t App_GetDeviceMask(void);
 
 #endif /* __APP_CONTROL_H */

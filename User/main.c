@@ -160,6 +160,29 @@ uint8_t App_GetDevice(uint8_t dev)
 }
 
 /*********************************************************************
+ * @fn      App_GetDeviceMask
+ *
+ * @brief   8 个设备开关状态打包，bit0..bit7 对应灯/风扇/.../马桶。
+ *
+ * @return  位掩码
+ */
+uint8_t App_GetDeviceMask(void)
+{
+    uint8_t i;
+    uint8_t mask = 0;
+
+    for(i = 0; i < 8U; i++)
+    {
+        if(dev_on[i])
+        {
+            mask |= (uint8_t)(1U << i);
+        }
+    }
+
+    return mask;
+}
+
+/*********************************************************************
  * @fn      app_task
  *
  * @brief   主应用任务：外设初始化 + UI 主循环。
