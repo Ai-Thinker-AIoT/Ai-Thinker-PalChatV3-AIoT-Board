@@ -39,6 +39,7 @@ static volatile uint16_t s_rx_tail;
 static char     s_line[M64_LINE_MAX];
 static uint16_t s_line_len;
 static uint8_t  s_line_drop;    /* 单行过长，丢弃到下一个换行 */
+static uint8_t  s_last_notified_mode = 0xFF;    /* 上次发给 M64 的 mcp-mode 值 */
 
 /*********************************************************************
  * @fn      m64_rx_push
@@ -541,6 +542,9 @@ void M64_Init(void)
     USART_ITConfig(M64_USART, USART_IT_RXNE, ENABLE);
     NVIC_SetPriority(USART3_IRQn, 3);
     NVIC_EnableIRQ(USART3_IRQn);
+
+    /* 上电先按 PA8 同步一次：高电平=M64，低电平=CH32 */
+    M64_NotifyMode(GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_8) ? 1U : 0U);
 }
 
 /*********************************************************************
@@ -557,11 +561,17 @@ void M64_NotifyMode(uint8_t m64_mode)
     int n;
     uint8_t mode = (m64_mode != 0U) ? 0U : 1U;
 
+    if(mode == s_last_notified_mode)
+    {
+        return;     /* 上电已发过；同一模式不重复发 */
+    }
+
     n = snprintf(buf, sizeof(buf), "mcp-mode %u\r\n", (unsigned)mode);
     if(n > 0)
     {
         m64_write(buf, (uint16_t)n);
     }
+    s_last_notified_mode = mode;
 
     printf("M64 MODE %u (%s)\r\n", (unsigned)mode, (m64_mode != 0U) ? "M64" : "CH32");
 }
