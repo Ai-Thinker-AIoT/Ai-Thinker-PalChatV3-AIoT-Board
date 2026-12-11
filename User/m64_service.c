@@ -326,7 +326,8 @@ void M64_Init(void)
 /*********************************************************************
  * @fn      M64_NotifyMode
  *
- * @brief   拨动开关切换时发送 mcp-mode 0/1。
+ * @brief   拨动开关切换时发送 mcp-mode：切到 CH32 发 1（MCP 路径），
+ *          切到 M64 发 0（M64 本地路径）。
  *
  * @param   m64_mode - 0=CH32 模式，1=M64 模式
  */
@@ -334,7 +335,7 @@ void M64_NotifyMode(uint8_t m64_mode)
 {
     char buf[20];
     int n;
-    uint8_t mode = (m64_mode != 0U) ? 1U : 0U;
+    uint8_t mode = (m64_mode != 0U) ? 0U : 1U;
 
     n = snprintf(buf, sizeof(buf), "mcp-mode %u\r\n", (unsigned)mode);
     if(n > 0)
@@ -342,7 +343,7 @@ void M64_NotifyMode(uint8_t m64_mode)
         m64_write(buf, (uint16_t)n);
     }
 
-    printf("M64 MODE %u\r\n", (unsigned)mode);
+    printf("M64 MODE %u (%s)\r\n", (unsigned)mode, (m64_mode != 0U) ? "M64" : "CH32");
 }
 
 /*********************************************************************
